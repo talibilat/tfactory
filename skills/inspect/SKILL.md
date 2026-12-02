@@ -1,9 +1,9 @@
 ---
 name: inspect
-description: The quality gate for a ticket, bug fix or branch. Runs four code reviewers and a senior QA validation with a live run, checks every acceptance criterion from the ticket and its parents, scores the result out of 100 and gives a verdict (Done, Done with notes, Stays open, Needs BA input). Use when the user types inspect, asks to QA, validate, test or sign off work, or when ship reaches its QA step.
+description: The quality gate for a ticket, bug fix or branch. Runs four code reviewers and a senior QA validation with a live run, checks every acceptance criterion from the ticket and its parents, scores the result out of 100 and gives a verdict (Done, Done with notes, Stays open, Needs a decision). Use when the user types inspect, asks to QA, validate, test or sign off work, or when ship reaches its QA step.
 ---
 
-Never assume a requirement. Check Jira for the latest requirements before acting. If a requirement is unclear or cannot be verified, ask the user in plain language before proceeding with work that depends on it.
+Never assume a requirement. Check Jira for the latest requirements before acting. When something is unclear or blocks the work, follow "Decisions and blockers" in `~/.agents/skills/blueprint/references/conventions.md`: search the code and Jira first, decide small things yourself, and bring only big decisions to the user, as a two-line issue with an impact score.
 
 Be strict. Do only what this skill says, in its order, and never step outside the system (see System rules in the conventions file).
 
@@ -41,7 +41,7 @@ Read these. Paths are under `~/.agents/skills/`.
 2. `inspect/references/setup.md`: the bug project key, repos and their layers, platform URL, API docs URL and browsers. If it is missing, copy `setup.example.md` to `setup.md` in that folder, fill in what the tools tell you, and ask the user for the rest.
 3. `blueprint/references/setup.md`: the root folder, written `<root>` below. The inspect setup file has no root line.
 
-The user's message outranks everything here. A ticket key means no questions. Stop only when a Jira write needs confirmation, when access is missing, when the flow check blocks, or when the verdict is "Needs BA input".
+The user's message outranks everything here. A ticket key means no questions. Stop only when a Jira write needs confirmation, when access is missing, when the flow check blocks, or when the verdict is "Needs a decision".
 
 This skill joins the ticket's run, as "One run per ticket" in the conventions file says. "just inspect" stops after the report, with no fixes, and renames the chat to `Done <KEY>`. Rename the chat to `Reviewing <KEY>` when step 1 starts, as "Chat titles" says. Start every agent brief with the preamble in `~/.agents/skills/blueprint/references/agent-brief.md`.
 
@@ -85,7 +85,7 @@ This applies to every ticket type (Bug, Story, Task).
 - Read all comments on the ticket and on its parents.
 - Check the status and claims of every linked bug, including bugs fixed under a different related ticket.
 - If there is no parent, say so in SCOPE.
-- If an AC is ambiguous or contradicts a parent ticket, flag it and set the verdict to "Needs BA input". Only a BA's written words settle what the product must do.
+- If an AC is ambiguous or contradicts a parent ticket, take it down the ladder in "Decisions and blockers" in the conventions file. A found answer, or a small `judgement`, settles it: log it and note it in the report. Set the verdict to "Needs a decision" only when the decision is big and the user has not made it.
 
 ### 2.2 Implementation review
 
@@ -137,7 +137,7 @@ Find the layers the ticket touches (front end, back end, AI, document processing
 - Respond only in English, unless the user asks for another language.
 - In screenshots, mockups and ticket text, red highlighted content is incorrect and green highlighted content is the reference.
 - Always compare the incorrect behavior with the reference behavior.
-- If a mockup contradicts an AC, do not pick a side. Raise the question and set the verdict to "Needs BA input".
+- If a mockup contradicts an AC, search for the newer source as "Decisions and blockers" in the conventions file says. With no newer source, do not pick a side: set the verdict to "Needs a decision" and ask the user.
 
 ## Pipeline mode limits
 

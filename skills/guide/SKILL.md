@@ -3,7 +3,7 @@ name: guide
 description: The guide to the tfactory skills (full-send, fix-bug, build-feature, qa-return, blueprint, reproduce, proof, ship, inspect, lane, babysit, council, deep-spec, modernize, explain-jira, explain-pr, unslop, agents-first). Says when and how to use each one, and from the middle of any chat says where the work stands and what to do next. Also lists every skill installed on this machine. Use when the user types guide, asks what to do next, which skill fits, how a skill works, or which skills exist.
 ---
 
-Never assume a requirement. Check Jira for the latest requirements before acting. If a requirement is unclear or cannot be verified, ask the user in plain language before proceeding with work that depends on it.
+Never assume a requirement. Check Jira for the latest requirements before acting. When something is unclear or blocks the work, follow "Decisions and blockers" in `~/.agents/skills/blueprint/references/conventions.md`: search the code and Jira first, decide small things yourself, and bring only big decisions to the user, as a two-line issue with an impact score.
 
 # guide
 
@@ -47,7 +47,7 @@ It deletes itself when the last item is ticked. See "To-do lists" in the convent
 | Comments you do not follow | Needs explaining | `explain-jira <Jira link>` or `explain-pr <PR link>` |
 | `pair.py` says NOT COMPLETE | The after picture does not match what was asked, so the work is not finished | `ship KEY` fixes the items it lists and tries again |
 | `proof.py` prints FAIL | A proof gate is stopping the work on purpose | Fix the line it names. Never skip it. Only you can, by saying "skip proof" |
-| A card or question waiting | Blocked on the user | Answer the question shown |
+| A card or question waiting | Blocked on a big decision only the user can make | Answer the question shown |
 
 Done when the user knows the stage and has one thing to type.
 
@@ -59,9 +59,9 @@ Show this table, then one line on how the stages follow each other. The order an
 |---|---|---|---|
 | `full-send` | You want the whole job done while you are away | `full send PROJ-123`, or `full send` under a problem in the chat | Every stage below in order, with no questions, and the chat stays on the PR until it is merged |
 | `fix-bug` | A bug: something that worked, or should work, and does not | `fix-bug PROJ-123`, or `fix-bug` under an error in the chat. Add `plan only`, `build only`, `agents 3`, `no agents` | Reproduced bug, failing test, root cause, plan, build, before and after proof, PR |
-| `build-feature` | A story or task: new or changed behavior | `build-feature PROJ-123`, or `build-feature` with the idea in your own words | Acceptance checklist with BA quotes, before pictures, parallel slices, a test and an after picture per criterion, PR |
+| `build-feature` | A story or task: new or changed behavior | `build-feature PROJ-123`, or `build-feature` with the idea in your own words | Acceptance checklist with Jira quotes, before pictures, parallel slices, a test and an after picture per criterion, PR |
 | `qa-return` | QA reopened a ticket after its PR was merged and deployed to dev | `qa-return PROJ-123`, `qa-return PROJ-123 <comment link>`, or `qa-return <PR link>` | QA's steps replayed, a verdict, a fix on a new PR from the same branch, ticket back to Code Review |
-| `blueprint` | The shared planning steps the three tracks use. Typed alone, it picks the track | `blueprint` alone in an empty chat asks 1 to 4 short questions (random or specific ticket, then priority, epic, ticket). `blueprint PROJ-123` picks the track and starts it. `just blueprint` stops after the plan | A claimed ticket, a worktree, research from many sub-agents, a decision log backed by BA words, a Jira-only grilling of the plan, a checked plan with a checklist |
+| `blueprint` | The shared planning steps the three tracks use. Typed alone, it picks the track | `blueprint` alone in an empty chat asks 1 to 4 short questions (random or specific ticket, then priority, epic, ticket). `blueprint PROJ-123` picks the track and starts it. `just blueprint` stops after the plan | A claimed ticket, a worktree, research from many sub-agents, a decision log backed by Jira quotes, a Jira-only grilling of the plan, a checked plan with a checklist |
 | `reproduce` | `blueprint` calls it for every bug. Type it yourself to reproduce a bug or check one that came back | `reproduce PROJ-123` | Step by step repro on the current code, before screenshots and logs, a failing test, the root cause, and the history when it is a repeat. When it will not reproduce, a short report of why and how to get unblocked, and no plan |
 | `proof` | A bug needs a before and after picture. `reproduce` calls it for the left half, `ship` and `inspect` for the right half. Type it to check one yourself | `proof before KEY` or `proof after KEY` | One annotated picture per step: before left, after right, changes circled and numbered, what was asked written on it, and COMPLETE or NOT COMPLETE |
 | `ship` | After the plan. The track skill starts it by itself | `ship PROJ-123`. With no plan it runs the track first. Adding "build only" builds without QA or a PR | Parallel builders, each in its own slice worktree, the crapper and mutator quality gates, the `inspect` loop until the score is 100, after proof, a PR and a Jira comment with before and after screenshots, then the PR watch until merge |
@@ -76,7 +76,9 @@ Show this table, then one line on how the stages follow each other. The order an
 | `unslop` | Always on. Every reply, plan, commit, PR and Jira comment goes through it | Nothing to type | Plain, short writing |
 | `plain-talk` | When a ticket, a result or a skill needs explaining in everyday words | `plain-talk PROJ-123`, `plain-talk ship` | A short story with a real-life example |
 
-The flow: the track skill (`fix-bug`, `build-feature` or `qa-return`) agrees the agent plan, takes the before proof its own way, and runs the shared `blueprint` steps to plan. `fix-bug` and `qa-return` call `reproduce` on the way. `ship` builds and calls `inspect`, and the two loop until both are satisfied. `lane` runs the app for every live step. `ship` then opens the PR and updates Jira with the before and after proof, and `babysit` stays with the PR until it is merged. Updates (the progress table plus what was just fixed and why, in simple words) come after every step. During a long step they also come every 10 minutes from 07:00 to 18:00, every hour until midnight, and not at all from midnight to 07:00, unless the user names another interval. The chat title shows the stage, such as `Building PROJ-123`.
+The flow: the track skill (`fix-bug`, `build-feature` or `qa-return`) sets the full agent plan without asking, takes the before proof its own way, and runs the shared `blueprint` steps to plan. `fix-bug` and `qa-return` call `reproduce` on the way. `ship` builds and calls `inspect`, and the two loop until both are satisfied. `lane` runs the app for every live step. `ship` then opens the PR and updates Jira with the before and after proof, and `babysit` stays with the PR until it is merged. Updates (the progress table plus what was just fixed and why, in simple words) come after every step. During a long step they also come every 10 minutes from 07:00 to 18:00, every hour until midnight, and not at all from midnight to 07:00, unless the user names another interval. The chat title shows the stage, such as `Building PROJ-123`.
+
+How the work decides things: when something is unclear, an agent searches the code and Jira first. A small decision is made without asking, and a big one comes to you as one question: the issue in two lines, an impact score out of 10, then the options. QA, the BA and the lead developer are asked only when you cannot answer or the answer changes the work. Every message that ends a turn closes with the stop summary: what was done, the risks and the next step. The rules are "Decisions and blockers" in the conventions file and "When you stop" in `unslop`.
 
 ## Which skill for this
 

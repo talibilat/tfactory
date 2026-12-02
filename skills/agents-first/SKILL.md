@@ -1,11 +1,11 @@
 ---
 name: agents-first
-description: Default start for every task when Claude is the main model. Checks whether the task splits across several agents, asks the user before spinning them up, then picks the approach (subagents, agent view, agent teams, workflows, worktrees, messaging) and the model for each agent. Use at the start of every task, and when the user asks how to run work in parallel.
+description: Default start for every task when Claude is the main model. Checks whether the task splits across several agents, picks the approach (subagents, agent view, agent teams, workflows, worktrees, messaging) and the model for each agent, and starts the max plan without asking how many. Use at the start of every task, and when the user asks how to run work in parallel.
 ---
 
 # agents-first
 
-Run this at the start of every task while Claude is the main model. When the work splits, ask the user before starting agents, then run the plan they pick.
+Run this at the start of every task while Claude is the main model. When the work splits, run the max plan. Never ask the user how many agents to start.
 
 ## 1. Does the task split?
 
@@ -17,7 +17,7 @@ The task **splits** when any of these is true:
 - The cause is unclear and several theories can be tested at once.
 - The same change repeats across many files.
 
-A quick single step (one answer, a one-line edit), a chain where each step needs the last, or a back-and-forth with the user stays in this chat. Ask nothing.
+A quick single step (one answer, a one-line edit), a chain where each step needs the last, or a back-and-forth with the user stays in this chat.
 
 Done when you can name each part, or know there is only one.
 
@@ -36,25 +36,21 @@ Pick the model and effort for each agent with `agents-models`.
 
 Done when every part has an approach, an agent count and a model.
 
-## 3. Ask before spinning up
+## 3. Start the max plan
 
-Ask with `AskUserQuestion` before you start any agent. One question with 2 to 4 options:
+The agent count is always max: one agent for every independent part, every research track, every reviewer, one builder per subpart. Say the plan in one line (the approach, how many agents, the model each runs) and start. Never ask how many.
 
-- Your plan first, marked "(Recommended)": the approach, how many agents, which model each runs, and what each one does.
-- A smaller or cheaper plan, when one exists.
-- "Do it in this chat, no extra agents".
+Three things change this:
 
-Say in the question that every extra agent spends its own tokens.
+- **The user's words.** "3 agents", "no agents" or "do it in this chat" in their message sets the plan. It holds until they say otherwise.
+- **Machine limits.** The memory rules in `~/.agents/skills/blueprint/references/conventions.md` cap how many heavy agents run at once. The rest queue.
+- **Bigger spends.** A workflow, or a bigger model than `agents-models` gives, still takes one card, because either can cost many times more than the plan above.
 
-Skip the question when this turn already says how to run the work ("use a workflow", "3 agents", "no agents", "full send", "don't ask"). When the session can't show a question (`claude -p`, or no `AskUserQuestion` tool), run the recommended plan and say so in one line.
-
-Picking a workflow option counts as the user's opt-in to the `Workflow` tool.
-
-Done when the user has picked an option, or their words already picked one.
+Done when the plan is stated in one line and the agents are starting.
 
 ## 4. Run it
 
-Read the skill for the approach they picked and follow it. Start every brief with the preamble in `~/.agents/skills/blueprint/references/agent-brief.md`, with the role filled in. Then brief each agent as a peer: the goal, the files to read, what is already ruled out, and what done looks like. Give each agent that edits the repo its own worktree. Wait for the results and use them. Work you handed to an agent stays with that agent.
+Read the skill for the approach you picked and follow it. Start every brief with the preamble in `~/.agents/skills/blueprint/references/agent-brief.md`, with the role filled in. Then brief each agent as a peer: the goal, the files to read, what is already ruled out, and what done looks like. Give each agent that edits the repo its own worktree. Wait for the results and use them. Work you handed to an agent stays with that agent.
 
 The host's tool rules come first: when the host (for example T3 Code) names the tool for a background agent or an agent on another provider, use that tool.
 

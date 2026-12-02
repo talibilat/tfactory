@@ -3,7 +3,7 @@ name: proof
 description: Builds the annotated before and after picture for a bug fix or change. Captures the UI first (terminal output when there is no UI), puts before on the left, later fills the after on the right, circles and numbers every change, writes what is being looked at and what was asked, and checks the result against the requirements. Says "NOT COMPLETE" when it does not match. Called by reproduce (before half) and ship or inspect (after half). Use when the user says "proof", or when a before or after picture is needed.
 ---
 
-Never assume a requirement. Check Jira for the latest requirements before acting. If a requirement is unclear or cannot be verified, ask the user in plain language before proceeding with work that depends on it.
+Never assume a requirement. Check Jira for the latest requirements before acting. When something is unclear or blocks the work, follow "Decisions and blockers" in `~/.agents/skills/blueprint/references/conventions.md`: search the code and Jira first, decide small things yourself, and bring only big decisions to the user, as a two-line issue with an impact score.
 
 Be strict and vigilant. Do only what this skill says, in its order, and never step outside the system (see System rules in the conventions file).
 

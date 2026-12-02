@@ -3,7 +3,7 @@ name: fix-bug
 description: The bug track of the pipeline. Takes a bug ticket, or a bug described in the chat, from reproduce to a merged PR. Replays the bug live, writes a failing test, finds the root cause, plans with blueprint, builds with ship, and proves the fix with before and after pictures. Use when the user types fix-bug, or asks to fix a bug, an error or a broken behavior.
 ---
 
-Never assume a requirement. Check Jira for the latest requirements before acting. If a requirement is unclear or cannot be verified, ask the user in plain language before proceeding with work that depends on it.
+Never assume a requirement. Check Jira for the latest requirements before acting. When something is unclear or blocks the work, follow "Decisions and blockers" in `~/.agents/skills/blueprint/references/conventions.md`: search the code and Jira first, decide small things yourself, and bring only big decisions to the user, as a two-line issue with an impact score.
 
 Do only what this skill says, in its order, and never step outside the system (see System rules in the conventions file).
 
@@ -21,20 +21,20 @@ python3 -I ~/.agents/tools/todo.py new fix-bug --key <KEY> --from ~/.agents/skil
 
 Leave out `--key` when the task has no key. Tick each item when its Done condition is met, with evidence. See "To-do lists" in the conventions file.
 
-## 1. Agree the agent plan
+## 1. Set the agent plan
 
-Read `~/.agents/skills/agents-first/SKILL.md` and ask its one question, once, for the whole task. Recommend this plan with the counts filled in:
+Run this full plan without asking, as "Agents" in the conventions file says. Say it in one line with the counts filled in:
 
 - **Research:** one read-only sub-agent per track in blueprint step 6, all at once. Collection tracks (`history`, `code-<repo>`, `tests-data`) on Haiku 5.5, Jira tracks on Sonnet 5.5, all at medium effort.
-- **Cause unclear after reproduce:** 3 to 5 sub-agents, one theory each, each told to disprove the others' theories. When agent teams are on (`CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1`), offer an agent team for this instead, as `agents-teams` says.
+- **Cause unclear after reproduce:** 3 to 5 sub-agents, one theory each, each told to disprove the others' theories. When agent teams are on (`CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1`), use an agent team for this instead, as `agents-teams` says.
 - **Build:** one Sonnet builder per subpart, each in its own slice worktree (ship step 1).
 - **Check:** the four `inspect` reviewers and the live run, at once.
 
 Start every agent brief with the preamble in `~/.agents/skills/blueprint/references/agent-brief.md`, with the role filled in.
 
-Skip the question under `full-send`, or when the call already sets the agent count. Then use the recommended plan and say so in one line.
+`agents N` or `no agents` in the call sets a smaller plan.
 
-Done when the user picked a plan, or the call already set it.
+Done when the plan is stated in one line.
 
 ## 2. Start the task
 

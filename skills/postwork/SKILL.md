@@ -3,7 +3,7 @@ name: postwork
 description: Reviews finished code changes against their local ticket (Markdown, usually in `.scratch/`) and scores the work out of 100. Checks everything the ticket asked for was built, writes a short threat model, hunts the change for security holes and bugs one slice at a time, proves each finding before scoring it, and confirms nothing outside the ticket or on its don't-touch list changed. Replies in chat with a precise plan to fix the findings. Use whenever the user asks to review, check, audit, score, validate or QA work, a branch, a diff or a PR "against the ticket", asks if a ticket is "done" or ready to merge, or asks for a post-work review, even if they don't mention security or scoring. Names the chat tXX-pw-vXX and writes a plain report with tables, examples and pictures.
 ---
 
-Never assume a requirement. Check Jira for the latest requirements before acting. If a requirement is unclear or cannot be verified, ask the user in plain language before proceeding with work that depends on it.
+Never assume a requirement. Check Jira for the latest requirements before acting. When something is unclear or blocks the work, follow "Decisions and blockers" in `~/.agents/skills/blueprint/references/conventions.md`: search the code and Jira first, decide small things yourself, and bring only big decisions to the user, as a two-line issue with an impact score.
 
 # Ticket post-work review
 

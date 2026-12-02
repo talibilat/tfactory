@@ -3,7 +3,7 @@ name: babysit
 description: Watches a pull request through CI and review until it is merged. Fixes failed checks, answers and resolves every review comment, and keeps the branch up to date. Use when the user says "babysit", asks to watch, monitor or check a PR, or when ship close-out reaches the PR watch.
 ---
 
-Never assume a requirement. Check Jira for the latest requirements before acting. If a requirement is unclear or cannot be verified, ask the user in plain language before proceeding with work that depends on it.
+Never assume a requirement. Check Jira for the latest requirements before acting. When something is unclear or blocks the work, follow "Decisions and blockers" in `~/.agents/skills/blueprint/references/conventions.md`: search the code and Jira first, decide small things yourself, and bring only big decisions to the user, as a two-line issue with an impact score.
 
 Be strict and vigilant. Do only what this skill says, in its order, and never step outside the system (see System rules in the conventions file).
 
@@ -70,7 +70,7 @@ Done when `<KEY>-warnings.md` has a verdict on every warning, no `fix` row is le
 For every item in `unresolved_threads` and `new_activity`, from a bot or a person, and only for comments newer than the last push:
 
 1. Read the comment and the lines around it. Check the claim against the code.
-2. Decide. Fix it when it is right. Answer with a reason when it is wrong or outside the ticket. Ask the user only when it asks for something outside the ticket, contradicts the plan or needs a product decision. A product decision goes to the BA's words in Jira.
+2. Decide. Fix it when it is right. Answer with a reason when it is wrong or outside the ticket. When it asks for something outside the ticket, contradicts the plan or needs a product decision, take it down the ladder in "Decisions and blockers" in the conventions file: Jira's words first, your own call when it is small, the user when it is big.
 3. To fix: make the change, run the baseline commands, and run the live steps the change touches. Save fresh proof and add it to the evidence branch. Commit `<KEY>: address review comment (<short>)` and push. If the fix changes more than 50 lines or adds files, run `inspect` again.
 4. Reply on the thread with the commit and what changed, or with the reason. Then resolve it:
 

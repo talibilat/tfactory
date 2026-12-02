@@ -3,7 +3,7 @@ name: ship
 description: Builds a planned task with parallel sub-agents, each in its own slice worktree, calls inspect and loops on fixes until both are satisfied, captures the after proof with lane, opens the PR and updates Jira with before and after screenshots, then watches the PR until it is merged. Use when the user types ship, when blueprint hands off, or to build and ship a ticket or request. Plans first with blueprint when no plan exists.
 ---
 
-Never assume a requirement. Check Jira for the latest requirements before acting. If a requirement is unclear or cannot be verified, ask the user in plain language before proceeding with work that depends on it.
+Never assume a requirement. Check Jira for the latest requirements before acting. When something is unclear or blocks the work, follow "Decisions and blockers" in `~/.agents/skills/blueprint/references/conventions.md`: search the code and Jira first, decide small things yourself, and bring only big decisions to the user, as a two-line issue with an impact score.
 
 Be strict and vigilant. Do only what this skill says, in its order, and never step outside the system (see System rules in the conventions file).
 
@@ -35,7 +35,7 @@ Leave out `--key` when the task has no key. Tick each item when its Done conditi
    - Use exactly the task folder `<root>/worktrees/<KEY>/` and the worktrees `blueprint` made. Run `~/.agents/tools/worktree.sh list <root> <KEY>`: it must show a worktree for every repo in the plan's Task folder table. Never create a task worktree or a branch of your own (the slice worktrees in step 1 are the one exception). A repo is missing: add it with `~/.agents/tools/worktree.sh add`, install, and run its baseline. The folder was archived: move its worktrees back with the commands in its `archive.md`.
 3. Check the track's starting proof. If it is missing, do not build. Run the track skill for this key instead:
    - `bug` and `qa-return`: the first line of `<KEY>-repro.md` is `Reproduced: yes`, its second line names the live environment, and `before/` holds the proof. A `qa-return` also has line 1 of `<KEY>-qa-return.md` reading `Verdict: fix incomplete` or `Verdict: broken later`.
-   - `feature`: `<KEY>-acceptance.md` has a BA source on every row, and `before/` holds the proof of the current screen, or the board records why there is nothing to run.
+   - `feature`: `<KEY>-acceptance.md` has a source on every row, and `before/` holds the proof of the current screen, or the board records why there is nothing to run.
 4. Check the plan against the requirement documents and the knowledge file. A plan written before a requirement changed is replanned first.
 5. Recap the plan in about 5 lines, then start building at once.
 
@@ -121,7 +121,7 @@ Anything less is a failed round:
 2. Start a fresh builder per independent group of findings.
 3. Run steps 2 and 3 again, commit the fixes, and run `inspect` again on the new commit.
 
-Round limits, the stuck rule and the diagnosis are in the same file. "Needs BA input" stops the work and shows the question.
+Round limits, the stuck rule and the diagnosis are in the same file. "Needs a decision" stops the work and shows the question.
 
 Done when all four conditions hold on one commit.
 

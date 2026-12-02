@@ -38,10 +38,10 @@ Use this for the final test result. Plain words, one line per scenario, details 
 
 5. **OBSERVATIONS.** Improvement ideas, UX remarks and out-of-scope findings. These are not bugs and are not filed as bugs.
 
-6. **NOT TESTED.** Every scenario that could not be validated, one line each, with the reason: no test data, no access to logs, needs a two-session or concurrency repro, out of scope for the layers, account blocked by 2FA, needs a BA decision first, and so on. Nothing is silently left out.
+6. **NOT TESTED.** Every scenario that could not be validated, one line each, with the reason: no test data, no access to logs, needs a two-session or concurrency repro, out of scope for the layers, account blocked by 2FA, needs a decision first, and so on. Nothing is silently left out.
 
 7. **VERDICT.** One clear recommendation with a short reason:
    - **Done.** All ACs pass and there are no open Medium or higher bugs from this validation.
    - **Done with notes.** All ACs pass. Only Low-priority bugs or observations remain. List them.
    - **Stays open / back to dev.** Any AC fails, or a new bug blocks an AC.
-   - **Needs BA input.** Requirements are ambiguous or conflict.
+   - **Needs a decision.** Requirements are ambiguous or conflict, the search found no answer, and the decision is too big to make alone.

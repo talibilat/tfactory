@@ -3,7 +3,7 @@ name: reproduce
 description: Reproduce a bug before any plan is written. Checks whether it was worked on before, replays it step by step on the current default branch (in the UI first, the terminal otherwise), saves the before screenshots and logs, turns it into a failing test and names the root cause. When it will not reproduce, says briefly why and how to get unblocked. Use when blueprint reaches its reproduce step, or when the user says to reproduce a bug, or that a bug is back, reopened or a repeat.
 ---
 
-Never assume a requirement. Check Jira for the latest requirements before acting. If a requirement is unclear or cannot be verified, ask the user in plain language before proceeding with work that depends on it.
+Never assume a requirement. Check Jira for the latest requirements before acting. When something is unclear or blocks the work, follow "Decisions and blockers" in `~/.agents/skills/blueprint/references/conventions.md`: search the code and Jira first, decide small things yourself, and bring only big decisions to the user, as a two-line issue with an impact score.
 
 Be strict and vigilant. Do only what this skill says, in its order, and never step outside the system (see System rules in the conventions file).
 

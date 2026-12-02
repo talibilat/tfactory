@@ -3,7 +3,7 @@ name: explain-jira
 description: Reads a Jira ticket and its comments from a link or key and explains them in simple words. Says what the ticket is about, what each person is asking, and what to do next. Use when the user types explain-jira, or shares a Jira link and asks what the comments mean or what to do about them.
 ---
 
-Never assume a requirement. Check Jira for the latest requirements before acting. If a requirement is unclear or cannot be verified, ask the user in plain language before proceeding with work that depends on it.
+Never assume a requirement. Check Jira for the latest requirements before acting. When something is unclear or blocks the work, follow "Decisions and blockers" in `~/.agents/skills/blueprint/references/conventions.md`: search the code and Jira first, decide small things yourself, and bring only big decisions to the user, as a two-line issue with an impact score.
 
 # explain-jira
 
@@ -35,7 +35,7 @@ Leave out `--key` when the task has no key. Tick each item when its Done conditi
       | Who | When | What they said, in simple words | What they want from you |
       |---|---|---|---|
 
-      Mark the BA's comments (the BAs are listed in `blueprint/references/setup.md`). Their words decide what the product must do, so quote the key sentence exactly. Say which requests are already answered and which are still open. Where two comments disagree, say so.
+      Mark the comments that set requirements (their authors, the BAs, are listed in `blueprint/references/setup.md`). Those words decide what the product must do, so quote the key sentence exactly. Say which requests are already answered and which are still open. Where two comments disagree, say so.
    3. **What you should do next.** A short numbered list, most urgent first. For each item, say who is waiting for it.
 4. **Offer the next step**, in one line each:
    - a draft reply to post on the ticket (posted only after the user approves the text)

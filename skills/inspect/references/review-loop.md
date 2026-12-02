@@ -59,7 +59,7 @@ Then: `Combined score: <n>/100`, the postwork score and gate on one line, and `L
 
 ## Edge cases that Jira does not cover
 
-Never decide these yourself. A requirement not in Jira is the user's call.
+Take each case down the ladder in "Decisions and blockers" in the conventions file first. A case the search answers follows that answer. A small case (cheap to undo, no change to what the ticket asks for) you decide yourself, log as a `judgement` in `<KEY>-decisions.md` and name in the stop summary. Only the big cases go to the user, as below.
 
 1. Show one table in chat, worst first, in plain words:
 
@@ -72,7 +72,7 @@ Never decide these yourself. A requirement not in Jira is the user's call.
 4. Write each decision, with the user's words, into `<KEY>-decisions.md`. "Handle it" goes into the phase 2 plan with a checklist line and a test. "Note on the ticket" goes into the Jira comment and the PR body. "Ignore" is recorded and not raised again for this ticket.
 5. A case the user already decided in an earlier round is not asked again.
 
-The gate in `inspect` does not pass while an edge case is waiting for an answer.
+The gate in `inspect` does not pass while a big edge case is waiting for an answer.
 
 ## QA validation (after the code reviewers pass)
 
@@ -94,7 +94,7 @@ Handle the verdict:
 
 - **Done, or Done with notes.** The QA validation passes. Notes and Low-only items go to the Follow-ups list. Add a `QA validation` row to the table with the verdict as its gate.
 - **Stays open / back to dev.** Check each failing item yourself, like any finding. An AC marked Fail counts as High. A Partial AC counts as Medium. A drafted bug counts by its priority: Highest 25, High 10, Medium 5, Low 2. Verified items go into the phase 2 plan. This is a failed round. After the fix, `ship` runs its steps 2 and 3 again, then `inspect` runs the live run, the code reviewers that had findings, and the QA validation again.
-- **Needs BA input.** Stop. Show the ambiguous or conflicting requirement and ask the user, even in autopilot.
+- **Needs a decision.** Stop the part that depends on it. Ask the user in the format on rung 3 of "Decisions and blockers" in the conventions file, even in autopilot. It reaches QA, the BA or the lead developer only on rung 4.
 
 Bug drafts for problems outside this ticket go to the Follow-ups list and the final message. Never file them in Jira from the loop. Offer to file them, and file only after the user confirms.
 

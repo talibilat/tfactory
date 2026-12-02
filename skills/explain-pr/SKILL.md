@@ -3,7 +3,7 @@ name: explain-pr
 description: Reads a pull request and its review comments from a link and explains them in simple words. Says what the PR is for, what each reviewer is asking, and what to do next. Use when the user types explain-pr, or shares a PR link and asks what the comments mean or what to do about them.
 ---
 
-Never assume a requirement. Check Jira for the latest requirements before acting. If a requirement is unclear or cannot be verified, ask the user in plain language before proceeding with work that depends on it.
+Never assume a requirement. Check Jira for the latest requirements before acting. When something is unclear or blocks the work, follow "Decisions and blockers" in `~/.agents/skills/blueprint/references/conventions.md`: search the code and Jira first, decide small things yourself, and bring only big decisions to the user, as a two-line issue with an impact score.
 
 # explain-pr
 

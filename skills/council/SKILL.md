@@ -3,7 +3,7 @@ name: council
 description: Gets an independent opinion from three models from three providers (Grok, Claude Opus, GPT) on a plan, a change or a decision, and loops until they agree. Use when the user says "council".
 ---
 
-Never assume a requirement. Check Jira for the latest requirements before acting. If a requirement is unclear or cannot be verified, ask the user in plain language before proceeding with work that depends on it.
+Never assume a requirement. Check Jira for the latest requirements before acting. When something is unclear or blocks the work, follow "Decisions and blockers" in `~/.agents/skills/blueprint/references/conventions.md`: search the code and Jira first, decide small things yourself, and bring only big decisions to the user, as a two-line issue with an impact score.
 
 # council
 
@@ -36,7 +36,7 @@ GPT Terra (`gpt-6.1-terra`) takes the GPT seat when Sol is unavailable. Call `or
 1. **Get the work ready.** Fix the problems you already know about and run the relevant checks first. The council judges your best version.
 2. **Brief all three at once**, one sub-agent each, with the same brief. It starts with the agent-brief preamble from `~/.agents/skills/blueprint/references/agent-brief.md` (role: senior staff reviewer), then gives the question, the paths to read (plan, decision log, diff, ticket file), and the rules. The rules: read only, no edits, no questions to the user, every claim backed by a `file:line` or a quote, a score out of 10, and a reply of 40 lines or fewer written to `.scratch/<KEY>-reviews/council-<member>-r<N>.md`. End the turn while they run.
 3. **Compare.** Put the answers side by side: where all three agree, where they differ, and what each one alone noticed. Check every finding yourself against the code or the ticket before you act on it.
-4. **Act.** Make the changes you agree with. For each one you decline, write the reason. A product question the council raises goes to the BA's words in Jira, never to a vote.
+4. **Act.** Make the changes you agree with. For each one you decline, write the reason. A product question the council raises goes to what Jira says, then down the ladder in "Decisions and blockers" in the conventions file, never to a vote.
 5. **Ask again** after changes, with a fresh round. Stop when every member scores 9 or more, or when a round brings no new verified finding. At most 3 rounds.
 
 Keep the scope where the user's goal put it. Council rounds tend to grow the work one suggestion at a time: decline what the task does not need and list it as a follow-up.

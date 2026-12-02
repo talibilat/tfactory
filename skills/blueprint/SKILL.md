@@ -3,7 +3,7 @@ name: blueprint
 description: The shared planning steps of the pipeline, used by the three tracks fix-bug, build-feature and qa-return. Finds and claims the task, makes the worktrees, researches with sub-agents and writes a checked plan. Typed alone, it picks the track and runs that track's skill. Use when the user types blueprint, asks to pick, grab or plan a ticket, or wants a plan for the problem discussed above. "just blueprint" stops after the plan.
 ---
 
-Never assume a requirement. Check Jira for the latest requirements before acting. If a requirement is unclear or cannot be verified, ask the user in plain language before proceeding with work that depends on it.
+Never assume a requirement. Check Jira for the latest requirements before acting. When something is unclear or blocks the work, follow "Decisions and blockers" in `~/.agents/skills/blueprint/references/conventions.md`: search the code and Jira first, decide small things yourself, and bring only big decisions to the user, as a two-line issue with an impact score.
 
 Be strict and vigilant. Do only what this skill says, in its order. Never step outside the system (see System rules in the conventions file).
 
@@ -82,7 +82,7 @@ Done when Jira shows me as assignee and In Progress, and the chat carries the ke
 2. Note what proof the ticket itself carries. If the ticket or its comments hold UI screenshots, the before and after proof must be UI screenshots of the same screen.
 3. Trace the ticket to its requirement documents as `references/requirements.md` says, and read and update the project knowledge file.
 
-**The rule for every decision.** What the product must do comes only from words a BA wrote in Jira: the ticket, its parent chain, the epic, related tickets, linked pages and attachments. Those words are the single authority. Never fill a gap with a guess. A gap becomes a question under Blockers. How the code is built is your choice, backed by evidence from the code.
+**The rule for every decision.** What the product must do comes from what is written in Jira: the ticket, its parent chain, the epic, related tickets, linked pages and attachments. Those words are the single authority. A gap is a blocker: take it down the ladder in "Decisions and blockers" in the conventions file. Search first, settle a small gap yourself and log it as a `judgement`, and take a big one to the user. How the code is built is your choice, backed by evidence from the code.
 
 Done when the ticket file exists and every requirement you know of has a named source.
 
@@ -111,7 +111,7 @@ The track skill owns this step, because each track proves the start differently:
 | Track | Before step | Where |
 |---|---|---|
 | `bug` | `reproduce` replays the bug live, saves the before proof, writes a failing test and names the root cause. No plan until it reproduces | `fix-bug` step 3 |
-| `feature` | The acceptance checklist with a BA source per criterion, and before pictures of the current screen | `build-feature` step 3 |
+| `feature` | The acceptance checklist with a source per criterion, and before pictures of the current screen | `build-feature` step 3 |
 | `qa-return` | `reproduce` replays QA's exact steps on dev and on a lane, and a verdict decides whether to go on | `qa-return` step 4 |
 
 Run that step from the track skill, then come back. Every track ends it with `python3 -I ~/.agents/tools/proof.py gate before <KEY>` printing `before gate: PASS`, unless the track stopped the work or nothing can run (a docs or config text change, with the reason on the board).
@@ -125,7 +125,7 @@ This is the most important step. Start every track below at once, one read-only 
 | Track | It reads | It answers |
 |---|---|---|
 | `requirements` | The parent chain, linked pages and attachments, as `requirements.md` says | Every requirement and acceptance criterion, each with its source |
-| `ba-words` | Every description and comment a BA wrote on the ticket, its parents, the epic and the epic's tickets about this feature | Exact quotes with ticket key, author and date |
+| `ba-words` | Every description and comment a requirement author (the BAs in `setup.md`) wrote on the ticket, its parents, the epic and the epic's tickets about this feature | Exact quotes with ticket key, author and date |
 | `related` | Linked tickets, open and future tickets in the same epic (To Do, Backlog, later fix versions), tickets with a similar summary | What each one expects from this area, and what this change must not break or do early |
 | `history` | Earlier PRs, commits on the same files, archived worktrees | What was tried before. Reuse `<KEY>-history.md` when `reproduce` wrote it |
 | `code-<repo>` | One agent per repo: the code paths, callers, data flow and tests | A `file:line` map of where the behavior lives and what depends on it |
@@ -138,7 +138,7 @@ Done when every question the ticket and the chat raise has an answer with a sour
 ## 7. Write the plan and the decision log
 
 0. Make the plan's first section the Task folder and worktrees table (see the template). It lists every worktree that exists and every one still to add.
-1. Write `.scratch/<KEY>-decisions.md` using the layout in `references/plan-template.md`. Every decision gets one row and one backing: a BA quote for what the product must do, code evidence for how it is built. A decision with no backing is not made. It goes under Blockers as a question for the BA.
+1. Write `.scratch/<KEY>-decisions.md` using the layout in `references/plan-template.md`. Every decision gets one row and one backing, as the four kinds in `references/requirements.md` say: a Jira quote for a requirement, code evidence for a build choice, the search list and reason for a `judgement`, the user's words for a `user decision`. A decision with no backing is not made. It goes down the ladder in "Decisions and blockers" in the conventions file.
 2. Write `.scratch/<KEY>-plan.md` using the same template. Cover every point in the ticket, the chat and the user's message. Split the work into subparts that own separate files. Fill in the Live test section from `<KEY>-repro.md`, so `inspect` and `lane` can replay it.
 3. Fill in the plan's Checklist: one line for each thing that was asked, pointing to the subpart that builds it and the check that proves it.
 4. Compare the plan estimate with the Jira estimate. If the plan is more than 1 hour over, say so under Blockers.
@@ -152,12 +152,12 @@ Done when every checklist line maps to a subpart, every decision row has its bac
 Run the plan check and the Jira grilling, then fix what they find.
 
 1. **Plan check.** A child reads the `ticket-prework-review` skill and pstack `blast-radius`, and scores the plan out of 100, as the template says. Below 90, fix the gaps and run it again.
-2. **Jira grilling.** Answers come only from Jira. Every decision about what the product must do is tested against what the BAs wrote.
+2. **Jira grilling.** Answers come only from Jira. Every decision about what the product must do is tested against what Jira says.
 
    1. **Write the questions.** You, or a child that has read the `grilling` skill, read the plan and the decision log and write 8 to 12 questions to `.scratch/<KEY>-reviews/grill-questions.md`. Ask one per requirement decision and one per risky assumption (edge cases, roles, limits, what must not change). Word each neutrally, such as "What do the requirements say should happen when a course has no chapters?". Never include the plan's own answer or a hint of it.
    2. **Start the answerer.** Start one fresh sub-agent (Sonnet medium) with the Atlassian tools, as the Agents section of the conventions file says. Give it only the ticket key and the paths of the questions file, the knowledge file and the output file `.scratch/<KEY>-reviews/grill.md`. Do not give it the plan, the decision log or any code. Its rules:
       - Answer only from Jira: the ticket, its comments, the parent chain, the epic and its related and linked tickets, Confluence pages, and attachments. Search each for every question.
-      - Every answer gives a source (ticket key with the author and date, Confluence page with its version, or attachment name) and the exact quote. The BAs' words count most (see `setup.md`).
+      - Every answer gives a source (ticket key with the author and date, Confluence page with its version, or attachment name) and the exact quote. The requirement authors' words count most (the BAs in `setup.md`).
       - When Jira does not say, the answer is `NOT IN JIRA`, with what was searched. Never guess, infer a rule, read code, or fill a gap from common sense.
       - When two sources disagree, give both and say which is newer.
       - Write a table `| Q | Question | Answer | Source | Quote | Decision | Plan agrees |` and leave the last two columns for the planner.
@@ -165,7 +165,8 @@ Run the plan check and the Jira grilling, then fix what they find.
    3. **Compare every answer with the plan.** For each row, fill in `Decision` (the decision numbers it checks) and `Plan agrees`:
       - `yes`: the plan already does what the answer says.
       - `changed`: the answer differs from the plan. Change the plan and the decision log to follow Jira, and keep the quote as the backing.
-      - `blocker`: the answer is `NOT IN JIRA`. List that question's id (`Q3`) under Blockers in the plan, and take any requirement decision that relied on it out of the plan or mark it as a question for the BA.
+      - `decided`: the answer is `NOT IN JIRA`, and the ladder in "Decisions and blockers" in the conventions file settled it, by a small `judgement` of yours or by the user's answer. Write that decision's number in `Decision`. Its row in the decision log has the kind `judgement` or `user decision`.
+      - `blocker`: the answer is `NOT IN JIRA` and the decision is big and still waiting on the user. List that question's id (`Q3`) under Blockers in the plan, and take any requirement decision that relied on it out of the plan.
    4. **A second round**, only for follow-up questions that the first answers raised. Two rounds at most.
    5. Run the grounded check. It must print PASS:
 
@@ -189,16 +190,16 @@ Post the "plan is ready" comment on the ticket, as the Jira updates section of t
 
 Then hand off:
 
-- A Blocker that changes what gets built: write `pause`, ask the user, and wait.
+- A Blocker that changes what gets built: write `pause`, ask the user in the format on rung 3 of "Decisions and blockers" in the conventions file says, and wait. Carry on with every part the answer does not touch.
 - "just blueprint", "only blueprint" or "plan only": stop here. Mark the later stages skipped on the board and rename the chat to `Done <KEY>`. The worktrees and files stay.
 - Otherwise: go back to the track skill. It starts `ship` with the key, the user's original message and its own definition of done.
 
 ## Never
 
 - Never offer or take a ticket assigned to someone else.
-- Never write a requirement that has no BA source.
+- Never write a requirement that has no Jira source. A gap you settled is a `judgement` row, never a requirement.
 - Never write the plan before the research agents have returned.
-- Never keep a decision that is not grounded. A requirement rests on a BA quote in Jira. A build choice rests on a `file:line` or a research file. Anything else is changed or becomes a Blocker.
+- Never keep a decision that is not grounded. A requirement rests on a Jira quote. A build choice rests on a `file:line` or a research file. A `judgement` rests on the search list and a reason, and a `user decision` on the user's words. Anything else is changed or becomes a Blocker.
 - Never research, decide or plan a bug that has not reproduced. Stop and report why instead.
 - Never skip the before proof. It is skipped only when the user says "skip proof" in the call (see Proof in the conventions file).
 - Never create a worktree or a branch outside `<root>/worktrees/<KEY>/`, or by any way other than `worktree.sh add`.

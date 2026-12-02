@@ -16,7 +16,7 @@ tfactory was called tstack before. The idea and the layout of this repo come fro
 |---|---|---|
 | `full-send` | "full send PROJ-123" | Picks the track and does everything below in one go with nobody watching, and stays on the PR until it is merged. Add `as bug`, `as feature` or `as qa-return` to choose the track. |
 | `fix-bug` | "fix-bug PROJ-123" | The bug track. Reproduces the bug live, writes a failing test, finds the root cause, plans, builds and proves the fix. |
-| `build-feature` | "build-feature PROJ-123" | The feature track. Turns the BA's acceptance criteria into a checklist, captures the current screen, plans parallel slices, and proves every criterion with its own test and after picture. |
+| `build-feature` | "build-feature PROJ-123" | The feature track. Turns the ticket's acceptance criteria into a checklist, captures the current screen, plans parallel slices, and proves every criterion with its own test and after picture. |
 | `qa-return` | "qa-return PROJ-123" | The QA return track. QA reopened a merged ticket: replays QA's exact steps on dev, decides why it failed, fixes it on a new PR from the same branch, and moves the ticket back to Code Review. |
 | `blueprint` | "blueprint" | The shared planning steps the three tracks use: picks or takes a ticket, researches with many sub-agents, and writes a checked plan. Typed alone, it picks the track. |
 | `reproduce` | (automatic) | Replays a bug step by step, saves the before screenshots and logs, writes a failing test and names the cause. No plan is made until the bug reproduces. If it will not, it says briefly why and how to get unblocked. |
@@ -78,7 +78,7 @@ flowchart TD
   IN -- edge case not in Jira --> ED[you decide<br>table + recommendation]
   ED -- handle it --> FIX
   ED -- note on same ticket / ignore --> IN
-  IN -- needs BA input --> ASK[stop, ask you in plain words]
+  IN -- needs a big decision --> ASK[search first, then ask you<br>issue in 2 lines + impact score]
   IN -- score 100, live run PASS, edge cases answered --> AP[proof<br>after half, lane]
   AP -- NOT COMPLETE --> FIX
   AP --> PR[PR + Jira comment<br>before and after pictures]
@@ -310,7 +310,10 @@ Every skill stops and asks before these: a force-push or history rewrite, a data
 
 ## What the pipeline promises
 
-- Requirements come only from words the BA wrote in Jira. Every decision is logged with its source, and a sub-agent that may answer only from Jira grills the plan. A script fails any decision that is not grounded.
+- Requirements come from what is written in Jira. Every decision is logged with its source, and a sub-agent that may answer only from Jira grills the plan. A script fails any decision that is not grounded.
+- When something is unclear, an agent searches the code and Jira first. A small decision is made without asking and logged. A big one comes to you as one question: the issue in two lines, an impact score out of 10, then the options. QA, the BA and the lead developer are asked only when you cannot answer or the answer changes the work.
+- The agent count is always the full plan. Nobody asks you how many agents to run.
+- Every message that ends a turn closes with three short parts: what was done, the risks and the next step.
 - Nothing passes without a live run. UI changes are proven with UI screenshots.
 - A bug is reproduced first, in Docker or a lane, in a visible Chrome window. If it will not reproduce, the agent works on the blocker for up to 3 rounds, then reports it and stops. No plan is made.
 - The before and after proof is mandatory. A script checks it at each stage, builds one annotated before and after picture per step (changes circled and numbered, what was asked written on it), and checks the images are on the Jira ticket and in every PR. Only you can skip it, by saying "skip proof".
@@ -389,7 +392,7 @@ To sign a request, read the payload the agent shows, then run `ssh-keygen -Y sig
 
 There is nothing to fill in before the first run. The skills ask for what they need, once:
 
-- **Jira and repos.** On first run, `blueprint` writes `skills/blueprint/references/setup.md` from your Jira and git tools and asks for the rest. Add your BA's name there.
+- **Jira and repos.** On first run, `blueprint` writes `skills/blueprint/references/setup.md` from your Jira and git tools and asks for the rest. Add the names of your BA, QA and lead developer there.
 - **Jira API token.** Needed only to upload screenshots to tickets. The skill asks for it once and saves it in `~/.config/tstack/jira.env`, outside the repo.
 
 ## Requirements

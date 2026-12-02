@@ -3,7 +3,7 @@ name: deep-spec
 description: Deep investigation of a Jira ticket and its sub-tasks that rewrites its spec, posted to Jira only with the user's yes, then carries on into the build track unless the user says "spec only". Checks the ticket's claims against the code, finds work already built or about to merge, plans new behavior as an extension behind a switch, reviews security and likely bugs, grills the plan with a panel of sub-agents and the user, runs a council, and leaves parts owned by other open tickets alone. Changes no code itself. The track it hands to does the building. Use when the user types deep-spec, or asks to investigate a ticket, rewrite or fix its spec, or check a ticket before anyone builds it.
 ---
 
-Never assume a requirement. Check Jira for the latest requirements before acting. If a requirement is unclear or cannot be verified, ask the user in plain language before proceeding with work that depends on it.
+Never assume a requirement. Check Jira for the latest requirements before acting. When something is unclear or blocks the work, follow "Decisions and blockers" in `~/.agents/skills/blueprint/references/conventions.md`: search the code and Jira first, decide small things yourself, and bring only big decisions to the user, as a two-line issue with an impact score.
 
 Do only what this skill says, in its order, and never step outside the system (see System rules in the conventions file).
 
@@ -22,7 +22,7 @@ Match the effort to the ticket: do the work it needs and no more. In step 1, siz
 - **The work is big.** More than one repo, more than 3 sub-tasks, a new switch or provider, or in-flight PRs that touch the same code.
 - **The security risk is big.** It touches secrets or keys, login and roles, one user's data reaching another, payments, outbound calls to new services, or personal data in logs.
 
-Show the size and reason in the step 1 card. The user can change it.
+State the size and reason in step 1. The user can change it.
 
 | Step | Light | Full |
 |---|---|---|
@@ -41,8 +41,8 @@ If the ticket turns out bigger or riskier than it looked, stop, tell the user wh
 
 ## The rules
 
-1. **The ticket text is a claim, not a fact.** Check every statement in the ticket and its sub-tasks against the code, the history and the BA's words, and mark it confirmed, wrong or unclear.
-2. **Every line of the spec has a source.** A source is one of three things: a BA's words in Jira (ticket, comment, Confluence page or attachment, with the quote), the user's yes in this chat (an approval id from `approvals.md`), or code evidence (`file:line` at a named commit). Anything else becomes an open question.
+1. **The ticket text is a claim, not a fact.** Check every statement in the ticket and its sub-tasks against the code, the history and what Jira says, and mark it confirmed, wrong or unclear.
+2. **Every line of the spec has a source.** A source is one of three things: words in Jira (ticket, comment, Confluence page or attachment, with the quote), the user's yes in this chat (an approval id from `approvals.md`), or code evidence (`file:line` at a named commit). Anything else becomes an open question.
 3. **Agents find and propose. Only the user decides.** A sub-agent's finding is a lead until it passes the proof check below. A sub-agent never makes a decision, and neither do you when it is a hard one.
 4. **Nothing leaves this Mac without the user's yes on the exact text.** This covers Jira descriptions, comments, assignee, status, links, new tickets and anything on GitHub. Messages to other T3 chats are allowed (step 7).
 
@@ -67,10 +67,10 @@ A hard decision always goes to the user, written as "Asking questions" says, wit
 - accepts a security risk, or a known bug, instead of fixing it
 - leaves a part to another ticket, PR or chat, or takes a part back from one
 - changes behavior when the switch is off, or touches old code paths
-- goes against what the ticket text, a BA or another chat says
+- goes against what the ticket text, a Jira comment or another chat says
 - rests on a fact that is `unproven`
 
-The user's answer becomes an `approvals.md` row and a row in the spec's Decisions table. When a BA has to answer instead, the question goes into a Jira comment draft for step 10.
+The user's answer becomes an `approvals.md` row and a row in the spec's Decisions table. Before a question reaches the user, the search rung of "Decisions and blockers" in the conventions file has run, so the question says what was searched and found. A question goes to QA, the BA or the lead developer only on rung 4 of that ladder, as a Jira comment draft for step 10.
 
 ## Files
 
@@ -111,27 +111,9 @@ Write in plain words as `unslop` says, explain technical points with `plain-talk
 
 ## Asking questions
 
-Write every question to the user (cards, grilling rounds, approval requests) for someone who does not read code. A BA question in a Jira draft follows the same rules.
+Write every question to the user (cards, grilling rounds, approval requests) for someone who does not read code. A question drafted for QA, the BA or the lead developer follows the same rules. One for the BA uses business words only.
 
-1. **Background first.** Two or three short sentences: what this part of the app does today, what the ticket wants, and why a choice is needed now.
-2. **The question in everyday words.** Name things as a person sees them ("the upload button", "where the files are stored"), not by file, class or setting names. When a technical word must stay, say what it means right there.
-3. **Each option in one plain line,** with what it means for the people who use the app, and the risk or cost.
-4. **Your recommendation and why,** in one sentence. Mark it "(Recommended)" on a card.
-5. **The proof in brief,** such as "the ticket says so" or "today's code already works this way", with the exact `file:line` or Jira quote on a second line for anyone who wants it.
-
-Example:
-
-> **Background.** Today a teacher can save a course only when it has at least one chapter. The ticket asks for drafts, so a course can be saved half-finished. Nothing in the ticket says what students see for a draft.
->
-> **Question.** Should students see a course while it is still a draft?
-> 1. No. Only the teacher sees drafts until they publish. Students never see a half-built course. (Recommended)
-> 2. Yes, marked "Draft". Students can look early, but they may see empty pages.
->
-> **Why I recommend 1.** It keeps what students see today exactly the same.
->
-> **Proof.** Today's course list for students shows only finished courses (`course.service.ts:88`).
-
-This example only shows how to ask. It says nothing about any real ticket.
+Use the question format on rung 3 of "Decisions and blockers" in the conventions file, with its example: the issue in two lines, the impact score out of 10, what the search found, the options, your recommendation, and what each answer does to the work. Add one line of proof after the recommendation, such as "the ticket says so" or "today's code already works this way", with the exact `file:line` or Jira quote for anyone who wants it.
 
 ## 1. Start
 
@@ -139,12 +121,12 @@ This example only shows how to ask. It says nothing about any real ticket.
 2. Rename the chat to `Spec <KEY>` (`t3_thread_update`), as "Chat titles" in the conventions file says.
 3. Make the `.scratch/<KEY>-spec/` folder and an empty `approvals.md`, and start the board with `progress.py init <KEY>`. It keeps a board that already exists.
 4. Size the ticket from its text, sub-tasks and links, as "Size the work first" says, with a two-line reason.
-5. Read `~/.agents/skills/agents-first/SKILL.md` and ask its one question. Recommend the plan for the size:
+5. Set the agent plan for the size without asking, as "Agents" in the conventions file says, and say it in one line:
    - **Light:** 2 or 3 read-only Sonnet 5.5 research agents at medium effort, then the `council` (three models from three providers).
    - **Full:** one research agent per track (`inflight` and `code-<repo>` on Haiku 5.5, the rest on Sonnet 5.5, all at medium effort), one fresh Sonnet verify agent per track, a grill panel of three Sonnet agents plus a fact-finder per factual question, one Sonnet agent for the Jira-only grilling, and the `council`.
-6. In the same card set, ask two more things: whether the size is right, and whether to claim the ticket (assign it to the user and move it to In Progress). Claim only on a yes, and record each answer in `approvals.md`.
+6. State the size with its reason. The user can change it, and you never ask for it. Ask one thing on a card: whether to claim the ticket (assign it to the user and move it to In Progress). Claim only on a yes, and record the answer in `approvals.md`.
 
-Done when the size, the agent plan and the claim answer are recorded.
+Done when the size and the agent plan are stated and the claim answer is recorded.
 
 ## 2. Read everything
 
@@ -189,7 +171,7 @@ Full: one read-only agent per track below. Light: give the same tracks to 2 or 3
 
 | Track | It answers |
 |---|---|
-| `requirements` | Every requirement and acceptance criterion in the parent chain, epic, pages and attachments, each with the BA's exact words |
+| `requirements` | Every requirement and acceptance criterion in the parent chain, epic, pages and attachments, each with the exact words from Jira |
 | `intent` | What each sub-task is really for, in two lines, with its source. Which sub-tasks overlap, conflict or are missing |
 | `claims` | A verdict for every row of `claims.md`: confirmed, wrong or unclear, with the evidence |
 | `code-<repo>` | One per repo. A `file:line` map of where the behavior lives today, what is already built, and what depends on it |
@@ -237,18 +219,18 @@ Light: do item 1, skip the panel (items 2 and 3), then grill the user (items 4 a
 
    | Angle | It attacks |
    |---|---|
-   | `product` | Whether the spec builds what the BA asked: missing or extra scope, sub-task intent, conflicts between tickets, what users will see |
+   | `product` | Whether the spec builds what the ticket asked: missing or extra scope, sub-task intent, conflicts between tickets, what users will see |
    | `design` | The switch and the extension point: old path unchanged when off, what breaks when on, in-flight PRs, other chats' work, migration and rollback |
    | `risk` | Security and failure: secrets, auth, data leaks between users, bad input, outbound calls, timeouts, partial failures, missing tests |
 
 3. **Merge the panel.** Drop duplicates, then sort every question by whose it is:
    - **A fact:** start a fact-finder agent per question with the Proof rules. Its answer goes through the same check as step 6 before it is used.
-   - **The BA's:** what the product must do. It goes into the BA comment draft for step 10.
-   - **The user's:** every hard decision, and every question about how to build, what to leave out and which risks to accept.
-4. **Grill the user** round by round, as the `grilling` skill says, with every question written as "Asking questions" says. Each question shows the background, the options, your recommendation, its proof in one line, and what happens if the user picks differently. Ask only the questions whose facts are settled. Questions waiting on a fact-finder go in a later round.
+   - **The user's:** every hard decision, every question about what the product must do that Jira does not answer, and every question about how to build, what to leave out and which risks to accept.
+   - **Someone else's:** only what the user says they cannot answer, or what defines how the work changes (rung 4 of "Decisions and blockers" in the conventions file). It goes into a comment draft for QA, the BA or the lead developer for step 10.
+4. **Grill the user** round by round, as the `grilling` skill says, with every question written as "Asking questions" says. Each question shows the issue in two lines, the impact score, the options, your recommendation, its proof in one line, and what happens if the user picks differently. Ask only the questions whose facts are settled. Questions waiting on a fact-finder go in a later round.
 5. **Record every answer.** A yes or a changed answer becomes an `approvals.md` row with the user's exact words. An answer that changes an earlier decision updates the draft and may raise new questions for the next round.
 
-Done when every question (from the panel, or from the draft in light mode) is answered by the user with an approval id, waiting in a BA comment draft, or listed as open questions, and the user confirms you share the same understanding.
+Done when every question (from the panel, or from the draft in light mode) is answered by the user with an approval id, waiting in a comment draft for QA, the BA or the lead developer, or listed as open questions, and the user confirms you share the same understanding.
 
 ## 9. Write and check the spec
 
@@ -260,7 +242,7 @@ Done when every question (from the panel, or from the draft in light mode) is an
    ```
 
 3. **Jira-only grilling** (full only). Run blueprint step 8.2 against the spec (`~/.agents/skills/blueprint/SKILL.md`): neutral questions in `reviews/grill-questions.md`, a fresh answerer that reads only Jira, answers in `reviews/grill.md`. Where Jira disagrees with the spec, that is a hard decision for the user. A `NOT IN JIRA` answer on a requirement with no approval id becomes an open question.
-4. **Council.** Run the `council` skill on `spec.md` with the research and verify folders. Ask it to look hardest at security, likely bugs, the switch design and anything touching work owned elsewhere. Light: it judges everything at once, so also give it `claims.md` and `reviews/decisions-draft.md`, and ask it to try to disprove every finding the spec uses and to check every BA quote against Jira. One round, and a second only when the first brought a proven finding. Verify each finding yourself under the Proof rules. A finding that would change a decision goes back to the user as a hard decision.
+4. **Council.** Run the `council` skill on `spec.md` with the research and verify folders. Ask it to look hardest at security, likely bugs, the switch design and anything touching work owned elsewhere. Light: it judges everything at once, so also give it `claims.md` and `reviews/decisions-draft.md`, and ask it to try to disprove every finding the spec uses and to check every Jira quote against Jira. One round, and a second only when the first brought a proven finding. Verify each finding yourself under the Proof rules. A finding that would change a decision goes back to the user as a hard decision.
 5. Run the check again after the changes.
 
 Done when `spec-check.py` prints PASS, every Jira disagreement and council finding is settled by the user or dropped as refuted, and the council round brought no new proven finding.
@@ -268,7 +250,7 @@ Done when `spec-check.py` prints PASS, every Jira disagreement and council findi
 ## 10. Show it, get approval, then post
 
 1. **Explain it in chat.** In about 200 plain words: what the ticket is really for, what the investigation changed compared with the ticket text, what is left out and who owns it, the security and bug risks, the decisions the user made, and the open questions. Then the path to `spec.md`.
-2. **List every Jira change** waiting in `drafts/`, one line each: the new description for this ticket, sub-task description changes, the BA question comment, the overlap comments on this ticket and on each owning ticket, and any new bug ticket. Show the exact text of each with `send_to_user` before asking.
+2. **List every Jira change** waiting in `drafts/`, one line each: the new description for this ticket, sub-task description changes, any question comment for QA, the BA or the lead developer, the overlap comments on this ticket and on each owning ticket, and any new bug ticket. Show the exact text of each with `send_to_user` before asking.
 3. **Ask for approval** with one card per change, or one card for the batch when the user prefers. Options: "Post as shown", "Change it" and "Do not post". Only "Post as shown" posts. A change goes back into the draft and is shown again.
 4. **Post only what was approved.** Record each approval in `approvals.md` first. When editing a description, keep the old text at the bottom under "Original description (kept for history)". Fetch each ticket again after posting and confirm the text landed.
 

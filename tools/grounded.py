@@ -10,9 +10,13 @@ Reads, under <dir>:
 
 Rules:
   requirement decision   Backed by names a Jira ticket key, a Confluence page or an attachment,
-                         and the quote is the BA's own words (10 characters or more)
+                         and the quote is the exact words from Jira (10 characters or more)
   build choice           the evidence is a file:line or a research or review file
-  grill answer           has a source and a quote, or says NOT IN JIRA and is listed as a blocker
+  judgement              a small decision the agent made after the search found nothing:
+                         Backed by says where the search looked, and the evidence gives the reason
+  user decision          a big decision the user made: the evidence is the user's own words
+  grill answer           has a source and a quote, or says NOT IN JIRA and is either listed as a
+                         blocker or settled by a judgement or user decision row (Plan agrees: decided)
   every requirement decision is checked by at least one grill question
 
 Exit code 0 means PASS.
@@ -73,13 +77,13 @@ def check_decisions(args, report):
     path = Path(args.dir) / f"{args.key}-decisions.md"
     if not path.exists():
         report.fail(f"{path.name} is missing. Every decision gets a row (see requirements.md)")
-        return []
+        return [], set()
     header, rows = table(path, ["decision", "backed by"])
     rows = [r for r in rows if re.match(r"^d?\d+$", col(r, "#"), re.I)]
     if header is None or not rows:
         report.fail(f"{path.name} has no decision rows with the columns # | Decision | Kind | Backed by | Quote or evidence")
-        return []
-    requirement_numbers = []
+        return [], set()
+    requirement_numbers, settled_numbers = [], set()
     for r in rows:
         n = col(r, "#")
         kind, backed, proof = col(r, "kind").lower(), col(r, "backed by"), col(r, "quote", "evidence")
@@ -90,7 +94,7 @@ def check_decisions(args, report):
             if not (KEY.search(backed) or re.search(r"confluence|attachment|page", backed, re.I)):
                 report.fail(f"decision {n} is a requirement but 'Backed by' names no Jira ticket, Confluence page or attachment: '{backed[:50]}'")
             elif not real(proof, 10):
-                report.fail(f"decision {n} is a requirement with no quote of the BA's words")
+                report.fail(f"decision {n} is a requirement with no quote of the words in Jira")
             else:
                 report.ok(f"decision {n} (requirement) rests on {backed[:50]}")
         elif kind == "build choice":
@@ -98,9 +102,23 @@ def check_decisions(args, report):
                 report.fail(f"decision {n} is a build choice with no file:line or research file as evidence")
             else:
                 report.ok(f"decision {n} (build choice) has code evidence")
+        elif kind in ("judgement", "judgment"):
+            settled_numbers.add(re.sub(r"\D", "", n))
+            if not real(backed, 10):
+                report.fail(f"decision {n} is a judgement but 'Backed by' does not say where the search looked")
+            elif not real(proof, 10):
+                report.fail(f"decision {n} is a judgement with no reason")
+            else:
+                report.ok(f"decision {n} (judgement) has its search list and reason")
+        elif kind == "user decision":
+            settled_numbers.add(re.sub(r"\D", "", n))
+            if not real(proof, 2):
+                report.fail(f"decision {n} is a user decision with none of the user's words")
+            else:
+                report.ok(f"decision {n} (user decision) has the user's words")
         else:
-            report.fail(f"decision {n} has kind '{kind}'. Use 'requirement' or 'build choice'")
-    return requirement_numbers
+            report.fail(f"decision {n} has kind '{kind}'. Use 'requirement', 'build choice', 'judgement' or 'user decision'")
+    return requirement_numbers, settled_numbers
 
 
 def blockers_text(args):
@@ -112,7 +130,7 @@ def blockers_text(args):
     return match.group(1) if match else ""
 
 
-def check_grill(args, report, requirement_numbers):
+def check_grill(args, report, requirement_numbers, settled_numbers):
     path = Path(args.dir) / f"{args.key}-reviews" / "grill.md"
     if not path.exists():
         report.fail(f"{path.parent.name}/{path.name} is missing. Run the Jira-only grilling (blueprint step 8)")
@@ -136,10 +154,17 @@ def check_grill(args, report, requirement_numbers):
             found_nothing.setdefault(n, []).append(has_answer)
             if has_answer:
                 covered.add(n)
-        if agrees not in ("yes", "changed", "blocker"):
-            report.fail(f"{q}: 'Plan agrees' must be yes, changed or blocker, not '{agrees}'")
+        if agrees not in ("yes", "changed", "blocker", "decided"):
+            report.fail(f"{q}: 'Plan agrees' must be yes, changed, blocker or decided, not '{agrees}'")
+        if has_answer and agrees == "decided":
+            report.fail(f"{q}: 'decided' is only for an answer that is NOT IN JIRA. Jira answered this one, so follow it")
         if answer.strip().lower().startswith(NOT_FOUND):
-            if not re.search(rf"\b{re.escape(q)}\b", blockers):
+            if agrees == "decided":
+                if numbers and all(n in settled_numbers for n in numbers):
+                    report.ok(f"{q} is NOT IN JIRA and was settled by decision {', '.join(numbers)}")
+                else:
+                    report.fail(f"{q} is NOT IN JIRA and marked decided, but its 'Decision' column names no judgement or user decision row")
+            elif not re.search(rf"\b{re.escape(q)}\b", blockers):
                 report.fail(f"{q} is NOT IN JIRA but is not listed under Blockers in the plan")
             elif agrees != "blocker":
                 report.fail(f"{q} is NOT IN JIRA, so 'Plan agrees' must be blocker")
@@ -171,11 +196,11 @@ def main():
     args = ap.parse_args()
 
     report = Report()
-    numbers = check_decisions(args, report)
+    numbers, settled = check_decisions(args, report)
     if args.stage in ("grill", "all"):
-        check_grill(args, report, numbers)
+        check_grill(args, report, numbers, settled)
     if report.failures:
-        print(f"\ngrounded: FAIL ({len(report.failures)}). A decision without a Jira source is not made. Ground it, change it, or make it a blocker.")
+        print(f"\ngrounded: FAIL ({len(report.failures)}). A decision with no backing is not made. Ground it, change it, log it as a judgement or a user decision, or make it a blocker.")
         sys.exit(1)
     print("\ngrounded: PASS")
 

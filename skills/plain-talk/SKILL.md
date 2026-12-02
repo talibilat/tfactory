@@ -3,7 +3,7 @@ name: plain-talk
 description: Explains any situation, ticket, bug, PR, skill or technical result in everyday language, with real-life examples, for a reader who does not work in tech. Picks a fresh, simple shape for each answer from what the reader needs (a story, steps, a table, a timeline, a decision, a picture). Short by default, full detail on request, and a brief mode other skills call. Gives no analogy unless asked. Explains each point separately when the user lists points and asks for that. Use when the user types plain-talk, asks to "explain simply", "in layman terms", "like I am not technical", "talk like a human", or names a skill or concept and wants it explained.
 ---
 
-Never assume a requirement. Check Jira for the latest requirements before acting. If a requirement is unclear or cannot be verified, ask the user in plain language before proceeding with work that depends on it.
+Never assume a requirement. Check Jira for the latest requirements before acting. When something is unclear or blocks the work, follow "Decisions and blockers" in `~/.agents/skills/blueprint/references/conventions.md`: search the code and Jira first, decide small things yourself, and bring only big decisions to the user, as a two-line issue with an impact score.
 
 # plain-talk
 

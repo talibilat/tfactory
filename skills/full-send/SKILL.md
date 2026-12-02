@@ -3,7 +3,7 @@ name: full-send
 description: Takes a ticket, a bug or a request all the way to a merged PR in one go, with nobody watching. Picks the track (fix-bug, build-feature or qa-return), then runs it through ship, inspect, lane and babysit, and stays on the PR until it is merged. Use when the user says "full send".
 ---
 
-Never assume a requirement. Check Jira for the latest requirements before acting. If a requirement is unclear or cannot be verified, ask the user in plain language before proceeding with work that depends on it.
+Never assume a requirement. Check Jira for the latest requirements before acting. When something is unclear or blocks the work, follow "Decisions and blockers" in `~/.agents/skills/blueprint/references/conventions.md`: search the code and Jira first, decide small things yourself, and bring only big decisions to the user, as a two-line issue with an impact score.
 
 Do only what this skill says, in its order, and never step outside the system (see System rules in the conventions file).
 
@@ -35,7 +35,7 @@ It does not allow the items on the "Ask first" list, a merge, a waiver of any ch
 
 ## Steps
 
-1. **Pick the track and plan.** Pick the track as `blueprint` step 1 says: `as bug`, `as feature` or `as qa-return` in the call wins, then a merged PR with a newer QA comment means `qa-return`, issue type Bug means `fix-bug`, and Story or Task means `build-feature`. Run that track's skill with everything the user wrote, up to its plan. Skip its agent-plan question and use the recommended plan. It claims the task, renames the chat, takes the before proof, researches and writes the plan.
+1. **Pick the track and plan.** Pick the track as `blueprint` step 1 says: `as bug`, `as feature` or `as qa-return` in the call wins, then a merged PR with a newer QA comment means `qa-return`, issue type Bug means `fix-bug`, and Story or Task means `build-feature`. Run that track's skill with everything the user wrote, up to its plan. It runs its full agent plan without asking. It claims the task, renames the chat, takes the before proof, researches and writes the plan.
    Done when `blueprint` step 9 has posted the plan and the simple explanation, and `gate before` printed PASS. A bug that will not reproduce is worked on for 3 rounds first (`reproduce` step 4). If it still will not, or a QA return's verdict stops the work, the run ends here, with the report and a question.
 2. **Build and check.** Run `ship`. It builds with one builder per slice worktree, calls `inspect`, fixes what `inspect` finds, and repeats until the gate passes.
    Done when the track's definition of done holds, the score is 100, the live run passed and the QA verdict is Done or Done with notes, all on one commit.
@@ -60,7 +60,7 @@ Updates follow the Progress board section of the conventions file: the table, wh
 A question in a normal message goes unseen. Use `AskUserQuestion`, so the chat shows it is waiting, and put all the context in the question. Ask only when you cannot continue alone:
 
 - the bug will not reproduce or is already fixed (no plan is written, so `full-send` stops there with the short report of why and how to get unblocked), or the change cannot be proven
-- a BA's words are missing or conflict, and the answer changes what gets built
+- a requirement is missing or sources conflict, the search in "Decisions and blockers" in the conventions file found no answer, and the answer changes what gets built
 - the next step is on the "Ask first" list
 - the review loop is stuck, or the PR cannot pass and you cannot fix why
 - the flow check before inspection blocks

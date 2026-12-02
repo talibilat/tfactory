@@ -3,7 +3,7 @@ name: modernize
 description: Brings an old pull request up to date and decides whether it should still exist. Rebases it onto the current default branch, checks what changed around it and what the ticket now says, and recommends MODERNIZE, REWORK or CLOSE. Use when the user says "modernize" or asks to rebase or revive an old PR.
 ---
 
-Never assume a requirement. Check Jira for the latest requirements before acting. If a requirement is unclear or cannot be verified, ask the user in plain language before proceeding with work that depends on it.
+Never assume a requirement. Check Jira for the latest requirements before acting. When something is unclear or blocks the work, follow "Decisions and blockers" in `~/.agents/skills/blueprint/references/conventions.md`: search the code and Jira first, decide small things yourself, and bring only big decisions to the user, as a two-line issue with an impact score.
 
 # modernize
 
@@ -33,9 +33,9 @@ Fetch the latest default branch and the PR head. Work in a spare worktree when t
 
 - Read the commits that landed on the default branch since the PR split off, in the files and features the PR touches.
 - Search merged and open PRs for the same problem.
-- Read the ticket again: its status, new comments, and anything the BA wrote since. Read the linked and newer tickets in the same epic.
+- Read the ticket again: its status, new comments, and anything written since. Read the linked and newer tickets in the same epic.
 
-Ask: Is the problem already solved? Did the APIs, types or data the PR relies on change? Was the code it edits moved, deleted or simplified on purpose? Would merging bring back old behavior, or leave two ways to do one thing? Does the BA still want this?
+Ask: Is the problem already solved? Did the APIs, types or data the PR relies on change? Was the code it edits moved, deleted or simplified on purpose? Would merging bring back old behavior, or leave two ways to do one thing? Does the ticket still ask for this?
 
 Done when each question has an answer with a commit, a PR or a ticket quote behind it.
 

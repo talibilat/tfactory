@@ -3,7 +3,7 @@ name: unslop
 description: Default writing style for every agent. Cut AI tells from any writing you produce or edit, including replies, docs, commits, comments, and pull requests. Apply before sending prose, even when the user did not name this skill.
 ---
 
-Never assume a requirement. Check Jira for the latest requirements before acting. If a requirement is unclear or cannot be verified, ask the user in plain language before proceeding with work that depends on it.
+Never assume a requirement. Check Jira for the latest requirements before acting. When something is unclear or blocks the work, follow "Decisions and blockers" in `~/.agents/skills/blueprint/references/conventions.md`: search the code and Jira first, decide small things yourself, and bring only big decisions to the user, as a two-line issue with an impact score.
 
 # Unslop
 
@@ -24,6 +24,28 @@ Write for a reader who is not technical. Assume they know their own work but not
 Add an example when the reader needs one to understand or to act, and leave it out when the point is already clear. An example is one concrete case from their own work, with real names or numbers: "For ARPP-123, that means the Save button stops giving an error when the course has no chapters." Keep it to one or two sentences. Use an analogy only when the reader asks for one.
 
 Use a table when it makes details easier to compare, and a Mermaid diagram for a process or a relationship. Keep simple answers short, and follow the user's requested detail and format.
+
+## When you stop
+
+Every message that ends your turn closes with this stop summary: work finished, paused, blocked, or waiting on an answer, an agent or a PR. Use it exactly, in this order, as the last thing in the message.
+
+```
+✅ **What was done** ✅
+<two lines at most>
+
+🚩 **Risks** 🚩
+<two lines at most>
+
+➡️ **Next step** ➡️
+<two lines at most>
+```
+
+- Each part is one or two lines in layman language, written for a reader who is not technical.
+- "What was done" says what changed for a person, not which files changed.
+- "Risks" names what could still go wrong and each decision you made alone. With no risk, write "None known".
+- "Next step" says who acts next and on what. When a question waits on the user, say so here.
+- Detail the user needs (a link, a table, a question) goes above the summary. The summary never grows past two lines per part.
+- A one-line answer to a plain question needs no summary.
 
 ## Patterns to detect and fix
 
@@ -50,7 +72,7 @@ Rule numbers are stable ids that other skills cite. A removed rule leaves a gap.
 15. **Boldface overuse.** Don't bold every proper noun or acronym.
 16. **Inline-header lists.** The tell is a bold label and colon that restates the line: "**Performance:** Performance improved...". Convert those to prose. A bold lead-in that ends in a period, names the item, and is followed by genuinely new detail ("**Schema in TypeScript.** Tables live in one file.") is fine, not a tell.
 17. **Title case headings.** Use sentence case.
-18. **Decorative emojis.** Remove from headings and bullets.
+18. **Decorative emojis.** Remove from headings and bullets. The three stop summary marks (✅ 🚩 ➡️) are the one exception.
 19. **Curly quotes.** Use straight quotes.
 
 ### Communication artifacts
