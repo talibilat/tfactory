@@ -1,0 +1,8 @@
+{
+  "name": "tfactory-design-tools",
+  "private": true,
+  "description": "CLI dependency for the original Playwright design verification skill",
+  "dependencies": {
+    "@playwright/cli": "0.1.25"
+  }
+}

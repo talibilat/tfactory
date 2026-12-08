@@ -1,0 +1,4 @@
+interface:
+  display_name: "Awesome DESIGN.md"
+  short_description: "Apply a reference from 84 original design documents"
+  default_prompt: "Use $awesome-design-md to choose a relevant design reference and apply it to this interface."

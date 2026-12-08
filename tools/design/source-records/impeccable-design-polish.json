@@ -1,0 +1,33 @@
+{
+  "source": "https://github.com/nexu-io/open-design",
+  "source_skill": "https://github.com/nexu-io/open-design/blob/main/skills/impeccable-design-polish/SKILL.md",
+  "commit": "10f3f96e7d3cadcadd25b2b2f3a188c96877be0e",
+  "skill_name": "impeccable-design-polish",
+  "install_root": "nexu-io/open-design",
+  "skill_path": "nexu-io/open-design/skills/impeccable-design-polish/SKILL.md",
+  "files": [
+    {
+      "path": "skills/impeccable-design-polish/SKILL.md",
+      "git_blob_sha1": "691acf20a73aa82aea9c882fae61930e3374f6df",
+      "sha256": "e3ff45f1d4ed285ccc440ef94082a169fda4251da002f869119a23946ba18e79"
+    },
+    {
+      "path": "LICENSE",
+      "git_blob_sha1": "eb79c35bd865477e525b18e56f35d56fbe0f7110",
+      "sha256": "9d95806a26532623360eb84bb17d298f394b55ef73fb4c0796d99b4319b2b0da"
+    }
+  ],
+  "dependencies": {
+    "required_local_files": [],
+    "runtime": "No scripts or package dependencies are specified. The skill requires an existing web or HTML artifact and a design system.",
+    "optional_pairings": [
+      "design-taste-frontend",
+      "gpt-taste",
+      "emilkowalski-motion",
+      "GSAP skills",
+      "image/video skills"
+    ]
+  },
+  "verification": "Git blob hashes of both installed files match the pinned GitHub tree. The recursive tree lists SKILL.md as the only file in the skill folder. The skill contains no local resource links.",
+  "limits": "Content and license copied without modification. No execution or visual review was performed. Activation and links are outside this installation."
+}
