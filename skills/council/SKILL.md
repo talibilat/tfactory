@@ -3,11 +3,9 @@ name: council
 description: Gets an independent opinion from three models from three providers (Grok, Claude Opus, GPT) on a plan, a change or a decision, and loops until they agree. Use when the user says "council".
 ---
 
-Never assume a requirement. Check Jira for the latest requirements before acting. When something is unclear or blocks the work, follow "Decisions and blockers" in `~/.agents/skills/blueprint/references/conventions.md`: search the code and Jira first, decide small things yourself, and bring only big decisions to the user, as a two-line issue with an impact score.
+Never assume a requirement. Check Jira for the latest requirements before acting. When something is unclear or blocks the work, follow "Decisions and blockers" in `~/.agents/skills/blueprint/references/conventions.md`.
 
 # council
-
-Three models from different companies make different mistakes. Where all three agree, the answer is probably right. Where they disagree, look closer.
 
 ## To-do list
 
@@ -17,7 +15,7 @@ Before the first step, make a temporary to-do list from this skill's steps:
 python3 -I ~/.agents/tools/todo.py new council --key <KEY> --from ~/.agents/skills/council/SKILL.md
 ```
 
-Leave out `--key` when the task has no key. Tick each item when its Done condition is met, with evidence: `todo.py tick council --key <KEY> N --note "<proof>"`. Mark a stuck item with `todo.py block`, and add a step you find later with `todo.py add`. Show the list with every update. The list deletes itself when the last item is ticked. See "To-do lists" in the conventions file.
+Leave out `--key` when the task has no key. Tick each item when its Done condition is met, with evidence: `todo.py tick council --key <KEY> N --note "<proof>"`. Show the list with every update. For blocked items, added steps and the rest, see "To-do lists" in the conventions file.
 
 ## The members
 
@@ -39,7 +37,7 @@ GPT Terra (`gpt-6.1-terra`) takes the GPT seat when Sol is unavailable. Call `or
 4. **Act.** Make the changes you agree with. For each one you decline, write the reason. A product question the council raises goes to what Jira says, then down the ladder in "Decisions and blockers" in the conventions file, never to a vote.
 5. **Ask again** after changes, with a fresh round. Stop when every member scores 9 or more, or when a round brings no new verified finding. At most 3 rounds.
 
-Keep the scope where the user's goal put it. Council rounds tend to grow the work one suggestion at a time: decline what the task does not need and list it as a follow-up.
+Keep the scope the user's goal set. Decline what the task does not need and list it as a follow-up.
 
 ## Report
 

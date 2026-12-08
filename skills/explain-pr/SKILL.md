@@ -1,17 +1,15 @@
 ---
 name: explain-pr
-description: Reads a pull request and its review comments from a link and explains them in simple words. Says what the PR is for, what each reviewer is asking, and what to do next. Use when the user types explain-pr, or shares a PR link and asks what the comments mean or what to do about them.
+description: Reads a pull request and its review comments from a link and explains them in simple words. Use when the user types explain-pr, or shares a PR link and asks what the comments mean or what to do about them.
 ---
 
-Never assume a requirement. Check Jira for the latest requirements before acting. When something is unclear or blocks the work, follow "Decisions and blockers" in `~/.agents/skills/blueprint/references/conventions.md`: search the code and Jira first, decide small things yourself, and bring only big decisions to the user, as a two-line issue with an impact score.
+Never assume a requirement. Check Jira for the latest requirements before acting. When something is unclear or blocks the work, follow "Decisions and blockers" in `~/.agents/skills/blueprint/references/conventions.md`.
 
 # explain-pr
 
-Explain a pull request and its comments to someone who has not read them. Read only: this skill changes nothing on GitHub.
+Explain a pull request and its comments to someone who has not read them.
 
-Write as `~/.agents/skills/unslop/SKILL.md` says: everyday words, short sentences, and a real-life example where it helps. Use no analogy unless the user asks, as `plain-talk` does. Keep a technical term only when the user will need it, with a few words on what it means.
-
-Keep it short: a few sentences for what it is, a compact table for what they ask, a short list for what to do next. Add detail only when the user asks.
+Write as `~/.agents/skills/unslop/SKILL.md` says. Use no analogy unless the user asks, as `plain-talk` does. Keep it short, and add detail only when the user asks.
 
 ## To-do list
 
@@ -21,7 +19,7 @@ Before the first step, make a temporary to-do list from this skill's steps:
 python3 -I ~/.agents/tools/todo.py new explain-pr --key <KEY> --from ~/.agents/skills/explain-pr/SKILL.md
 ```
 
-Leave out `--key` when the task has no key. Tick each item when its Done condition is met, with evidence: `todo.py tick explain-pr --key <KEY> N --note "<proof>"`. Mark a stuck item with `todo.py block`, and add a step you find later with `todo.py add`. Show the list with every update. The list deletes itself when the last item is ticked. See "To-do lists" in the conventions file.
+Leave out `--key` when the task has no key. Tick each item when its Done condition is met, with evidence: `todo.py tick explain-pr --key <KEY> N --note "<proof>"`. Show the list with every update. For blocked items, added steps and the rest, see "To-do lists" in the conventions file.
 
 ## Steps
 

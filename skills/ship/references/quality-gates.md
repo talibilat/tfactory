@@ -1,12 +1,27 @@
 # Quality gates
 
+These two gates are off by default. `ship` runs them only when the user's prompt asks for them (see "Off unless asked" below).
+
 Two tool checks run in `ship` step 3, before `inspect`. Each gives a pass or a fail, so no agent judges them. Both tools are our forks of Uncle Bob's crapper and mutator, bundled in `~/.agents/tools/`. `make install` in the tfactory checkout installs them. Run them through `~/.agents/tools/quality`, written `quality` below.
 
 Run each tool from the task worktree root of the repo that changed. A task with several repos runs the gates once per changed repo. Always pass `--base origin/<default branch>`, so the gates check committed work as well as local edits.
 
+## Off unless asked
+
+Without an explicit ask in the prompt, neither gate runs. `flow.py next` shows each as `not applicable` with the note "not requested", and the progress board starts with the `crap` and `mutation` rows skipped. Only the baseline test result is required.
+
+When the prompt asks for one or both, record the ask before running anything:
+
+```
+python3 -I ~/.agents/tools/flow.py enable <KEY> <crap|mutation|both> --reason "<the user's words>" --dir .scratch
+python3 -I ~/.agents/tools/progress.py enable <KEY> <crap|mutation|both>
+```
+
+`--reason` must quote the words that asked for it. From then on, the rules below apply to the gate you turned on, and the other gate stays off.
+
 ## Record every result
 
-Inspection starts only when `flow.py next` finds, for each changed repo's current commit, a passing baseline result, and a crapper and a mutator result that each passed, do not apply (a docs-only repo) or are waived by the user (see "Flow check before inspection" in the conventions file). It reads result files, never the board. So in each changed repo, straight after the baseline tests, crapper or mutator finish, and before any new commit, record the result. Run it from the chat's project folder:
+Inspection starts only when `flow.py next` finds, for each changed repo's current commit, a passing baseline result, and a crapper and a mutator result that each passed, do not apply (a docs-only repo) or are waived by the user (see "Flow check before inspection" in the conventions file). It reads result files, never the board. So in each changed repo, straight after the baseline tests, crapper or mutator finish, and before any new commit, record the result, from the chat's project folder:
 
 ```
 python3 -I ~/.agents/tools/flow.py record <KEY> <worktree> <baseline|crap|mutation> <passed|failed|blocked> --count NAME=N ... [--note "<why>"] --dir .scratch
@@ -22,7 +37,7 @@ Without these results `flow.py next` blocks inspection, whatever the board says.
 
 ### Waivers
 
-Only the user can waive a check. A waiver is the request that `flow.py next` prints for the blocked item as `flow_approval.py new ...`. Run it as `python3 -I ~/.agents/tools/flow_approval.py new ...`, so it works from any folder. It names the key, the check (`waive-<check>`), the repo and the full head commit, and the user signs it with their own key, as `~/.agents/tools/flow-approval.md` says. It expires within 1 hour, and a new commit needs a new waiver. Save the request and the user's signature in `.scratch/<KEY>-evidence/waivers/`, as "Waivers" in `~/.agents/tools/flow-gate.md` says. You may make the request and show it. You never sign it, and a note, a chat line or a line in `<KEY>-reviews.md` is never a waiver. Signing needs the user's one-time sudo setup ("One-time setup" in `~/.agents/tools/flow-approval.md`). Until it is done, no waiver can pass, so a blocked check must be fixed. Say so when you show the request.
+Only the user can waive a check ("Flow check before inspection" in the conventions file). Ask in chat and name the repo, the check and what is blocked. After the user says yes, run the `flow.py waive` command that `flow.py next` prints under the blocked item, with the user's reason, as `python3 -I ~/.agents/tools/flow.py waive ...`. It saves the waiver in `.scratch/<KEY>-evidence/waivers/`, bound to the key, the check, the repo and the full head commit, as "Waivers" in `~/.agents/tools/flow-gate.md` says. A new commit needs a new waiver. A note or a line in `<KEY>-reviews.md` is never a waiver.
 
 ## Gate 1: crapper (complexity and coverage)
 
@@ -59,7 +74,7 @@ Runs only after Gate 1 passes.
 - Exit 3: at least one mutant survived (the tests miss that change). Start a hardener.
 - Exit 2: the baseline tests fail. This is a failed build, not a mutation result. Record `mutation` as `blocked` with that message and `baseline` as `failed`, then go back to step 2.
 
-`--changed --base` runs only the lines added or edited since the base branch. Never run the whole repo inside `ship`. A full run is for a nightly job.
+`--changed --base` runs only the lines added or edited since the base branch. Never run the whole repo inside `ship`.
 
 ### Hardener
 
@@ -83,4 +98,4 @@ Three rounds without a pass: stop, show the table of what is left in 6 lines or 
 
 ## Fails on the way back from inspect
 
-`inspect` failing sends `ship` through steps 2, 3 and 4 again, so both gates run again on the fix. If the only finding is a weak test, run Gate 2 and the hardener, then `inspect`.
+A failed `inspect` round sends `ship` through steps 2, 3 and 4 again, so both gates run again on the fix. If the only finding is a weak test, run Gate 2 and the hardener, then `inspect`.

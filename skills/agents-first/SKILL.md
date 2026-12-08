@@ -1,11 +1,11 @@
 ---
 name: agents-first
-description: Default start for every task when Claude is the main model. Checks whether the task splits across several agents, picks the approach (subagents, agent view, agent teams, workflows, worktrees, messaging) and the model for each agent, and starts the max plan without asking how many. Use at the start of every task, and when the user asks how to run work in parallel.
+description: Default start for every task when Claude is the main model. Decides whether the work splits across agents, picks the approach and model, and starts the max plan without asking how many. Use at the start of every task, and when the user asks how to run work in parallel.
 ---
 
 # agents-first
 
-Run this at the start of every task while Claude is the main model. When the work splits, run the max plan. Never ask the user how many agents to start.
+Run this at the start of every task while Claude is the main model. When the work splits, run the max plan (step 3). Never ask the user how many agents to start.
 
 ## 1. Does the task split?
 
@@ -38,20 +38,20 @@ Done when every part has an approach, an agent count and a model.
 
 ## 3. Start the max plan
 
-The agent count is always max: one agent for every independent part, every research track, every reviewer, one builder per subpart. Say the plan in one line (the approach, how many agents, the model each runs) and start. Never ask how many.
+The agent count is always max: one agent for every independent part, every research track, every reviewer, and one builder per subpart. Say the plan in one line (the approach, how many agents, the model each runs) and start.
 
 Three things change this:
 
-- **The user's words.** "3 agents", "no agents" or "do it in this chat" in their message sets the plan. It holds until they say otherwise.
-- **Machine limits.** The memory rules in `~/.agents/skills/blueprint/references/conventions.md` cap how many heavy agents run at once. The rest queue.
-- **Bigger spends.** A workflow, or a bigger model than `agents-models` gives, still takes one card, because either can cost many times more than the plan above.
+- **The user's words.** "3 agents", "no agents" or "do it in this chat" in their message sets the plan until they say otherwise.
+- **Machine limits.** The memory rules in "Live environment" in `~/.agents/skills/blueprint/references/conventions.md` cap how many heavy agents run at once. The rest queue.
+- **Bigger spends.** A workflow, or a bigger model than `agents-models` gives, still takes one card first. Either can cost many times more than the plan above.
 
 Done when the plan is stated in one line and the agents are starting.
 
 ## 4. Run it
 
-Read the skill for the approach you picked and follow it. Start every brief with the preamble in `~/.agents/skills/blueprint/references/agent-brief.md`, with the role filled in. Then brief each agent as a peer: the goal, the files to read, what is already ruled out, and what done looks like. Give each agent that edits the repo its own worktree. Wait for the results and use them. Work you handed to an agent stays with that agent.
+Read the skill for the approach you picked and follow it. Start every brief with the preamble in `~/.agents/skills/blueprint/references/agent-brief.md`, with the role filled in. Then brief each agent as a peer: the goal, the files to read, what is already ruled out, and what done looks like. Give each agent that edits the repo its own worktree. Wait for the results and use them. Do not redo work you handed to an agent.
 
-The host's tool rules come first: when the host (for example T3 Code) names the tool for a background agent or an agent on another provider, use that tool.
+The host's tool rules come first. When the host (for example T3 Code) names the tool for a background agent or an agent on another provider, use that tool.
 
 Done when every agent has reported, their results are merged into one answer, and the user has seen it.

@@ -5,7 +5,7 @@ description: Runs mutation testing and adds focused tests for changes the existi
 
 # Harden tests
 
-Typed by the user, this skill joins the ticket's run, as "One run per ticket" in `~/.agents/skills/blueprint/references/conventions.md` says. Rename the chat to `Testing <KEY>` when it starts, as "Chat titles" says. "hardening only" stops after step 3 and renames the chat to `Done <KEY>`.
+Typed by the user, this skill joins the ticket's run ("One run per ticket" in `~/.agents/skills/blueprint/references/conventions.md`). Rename the chat to `Testing <KEY>` when it starts ("Chat titles"). "hardening only" stops after step 3 and renames the chat to `Done <KEY>`.
 
 The board: typed alone, record each step with `progress.py now <KEY> "<what finished>" --why "<why>"` only (after `progress.py init <KEY>`, which keeps a board that exists), then post `progress.py show <KEY>`. Never call `progress.py set` on the `crap` or `mutation` rows. Those rows belong to `ship` step 3: each has 2 steps (the gate ran, it passed on the current commit), and `progress.py` refuses to advance `mutation` until `ship-build` and `crap` are done. This skill's 3 steps are not those 2. As a hardener that `ship` started, skip the board and the rename. `ship` sets the `mutation` row after it runs Gate 2 again.
 

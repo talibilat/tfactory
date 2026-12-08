@@ -31,7 +31,7 @@ class BoardTest(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
         self.dir = Path(self._tmp.name)
-        self.assertEqual(run(self.dir, "init", KEY).returncode, 0)
+        self.assertEqual(run(self.dir, "init", KEY, "--gates").returncode, 0)  # the gates are off without --gates
 
     def tearDown(self):
         self._tmp.cleanup()
@@ -222,6 +222,42 @@ class ParallelUpdateTest(BoardTest):
         self.assertEqual(sorted(logged), sorted(notes))
         self.assertEqual([p.name for p in self.dir.glob("*-progress.json")], [f"{KEY}-progress.json"])
         self.assertEqual(list(self.dir.glob("*.tmp")), [])
+
+
+class GatesOffByDefaultTest(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.dir = Path(self._tmp.name)
+        self.assertEqual(run(self.dir, "init", KEY).returncode, 0)
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def stages(self):
+        return json.loads((self.dir / f"{KEY}-progress.json").read_text())["stages"]
+
+    def test_a_new_board_skips_both_gates(self):
+        for sid in ("crap", "mutation"):
+            self.assertTrue(self.stages()[sid]["skipped"])
+            self.assertEqual(self.stages()[sid]["note"], "off unless the prompt asks for it")
+
+    def test_inspect_does_not_wait_for_a_gate_that_is_off(self):
+        for stage, done, total in (("blueprint", 4, 9), ("repro", 6, 6), ("blueprint", 9, 9), ("ship-build", 4, 4)):
+            self.assertEqual(run(self.dir, "set", KEY, stage, str(done), str(total)).returncode, 0)
+        self.assertEqual(run(self.dir, "set", KEY, "inspect-interrogate", "1", "3").returncode, 0)
+
+    def test_enable_turns_a_row_on_and_it_then_blocks_inspect(self):
+        self.assertEqual(run(self.dir, "enable", KEY, "mutation").returncode, 0)
+        self.assertFalse(self.stages()["mutation"]["skipped"])
+        self.assertTrue(self.stages()["crap"]["skipped"])
+        for stage, done, total in (("blueprint", 4, 9), ("repro", 6, 6), ("blueprint", 9, 9), ("ship-build", 4, 4)):
+            run(self.dir, "set", KEY, stage, str(done), str(total))
+        result = run(self.dir, "set", KEY, "inspect-interrogate", "1", "3")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("mutation is not finished", result.stderr)
+
+    def test_enable_rejects_an_unknown_gate(self):
+        self.assertNotEqual(run(self.dir, "enable", KEY, "baseline").returncode, 0)
 
 
 if __name__ == "__main__":

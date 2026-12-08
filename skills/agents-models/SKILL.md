@@ -1,6 +1,6 @@
 ---
 name: agents-models
-description: Which Claude model and effort level to use for which task or agent, from code.claude.com/docs/en/model-config. Aliases, prices, effort levels, and how to set the model of a subagent, teammate or workflow agent. Use when picking a model for the session or for any agent, or the user asks which model fits a task.
+description: Which Claude model and effort level to use for a task or agent, and how to set the model of a subagent, teammate or workflow agent. Use when picking a model for the session or for any agent, or when the user asks which model fits a task.
 ---
 
 # agents-models
@@ -17,9 +17,9 @@ Pick the cheapest model and lowest effort that does the job well. Raise them onl
 | `fable` | Fable 5.2 | The hardest and longest jobs: root causes, outages, architecture decisions | $8 / $40 |
 | `opusplan` | Opus, then Sonnet | Opus plans in plan mode, Sonnet builds | Mixed |
 
-Other providers map the aliases to older versions; check `/model`. To pin a version, use the full ID, such as `claude-opus-5-5`.
+Other providers map the aliases to older versions, so check `/model`. To pin a version, use the full ID, such as `claude-opus-5-5`.
 
-For `fable`: describe the outcome, not the steps; hand it unclear problems and large tasks; skip reminders to verify, since it checks its own work. Requests its safety checks flag, mostly in security and biology, can fall back to another model.
+For `fable`, describe the outcome and not the steps, and hand it unclear problems and large tasks. Skip reminders to verify, since it checks its own work. Requests its safety checks flag, mostly in security and biology, can fall back to another model.
 
 ## Effort
 
@@ -35,7 +35,7 @@ Set it with `/effort`, `--effort`, `CLAUDE_CODE_EFFORT_LEVEL`, or `effortLevel` 
 
 ## Defaults for agents
 
-House defaults, not doc rules:
+These are house defaults, not rules from the docs.
 
 | Agent's job | Model and effort |
 |---|---|
@@ -46,8 +46,12 @@ House defaults, not doc rules:
 
 ## Setting an agent's model
 
-- Subagents and teammates use the main model unless told otherwise. Switching `/model` also moves subagents that inherit it.
-- Set `model` and `effort` in the agent file's frontmatter to keep one on a cheaper model.
+This section owns the model order for subagents and teammates.
+
+- A subagent uses the model named on the call, then the agent file's `model`, then `CLAUDE_CODE_SUBAGENT_MODEL`, then the main model.
+- A teammate uses the model named in the spawn prompt, then the agent file's `model`, then `CLAUDE_CODE_SUBAGENT_MODEL`, then the lead's model.
+- `CLAUDE_CODE_SUBAGENT_MODEL` sets a model for all subagents. Add `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1` to force it on every subagent, overriding agent files too.
+- Switching `/model` also moves subagents that inherit it.
+- Set `model` and `effort` in the agent file's frontmatter to keep one agent on a cheaper model.
 - Name the model in the request: "Spawn 4 teammates, use Sonnet for each".
 - In a workflow script, pass the model on each `agent()` call for the stages that need less.
-- `CLAUDE_CODE_SUBAGENT_MODEL` sets a model for all subagents; add `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1` to override agent files too.

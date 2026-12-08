@@ -81,7 +81,8 @@ class Evidence:
 
     def item(self, n, **fields):
         base = {"looking_at": None, "asked": None, "allow_identical": None,
-                "allow_duplicate": None, "allow_generic": None, "allow_name": None, "allow_small": None}
+                "allow_duplicate": None, "allow_generic": None, "allow_name": None, "allow_small": None,
+                "expect": None, "why_no_change": None}
         base.update(fields)
         quiet(pair.cmd_item, argparse.Namespace(**vars(self.args()), n=n, **base))
 
@@ -527,6 +528,155 @@ class GateRuns(unittest.TestCase):
         self.assertEqual(run.returncode, 1)
         self.assertIn("-- shots in after/", run.stdout)
         self.assertIn("FAIL  step 3: after/03-error-toast-after-save.png is the same picture", run.stdout)
+
+
+def expectation_is_change(item):
+    return pair.expectation(item) == "change"
+
+
+class ExpectChange(unittest.TestCase):
+    """--expect change|no-change, the three plain results, and the changed/unchanged folders."""
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp(prefix="proof-expect-")
+        self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
+
+    def ready(self, no_change_step=3, after_same=(3,)):
+        """Steps 1 and 2 change. Step 3 is the one that may stay the same. after_same lists the steps
+        whose after shot is a copy of the before shot."""
+        e = Evidence(self.tmp)
+        e.draw("before")
+        e.draw("after", offset=1)
+        for n in after_same:
+            shutil.copy(e.ev / "before" / GOOD[n - 1][1], e.ev / "after" / GOOD[n - 1][1])
+        e.init()
+        if no_change_step:
+            e.item(no_change_step, expect="no-change", why_no_change="The course list must not change after saving")
+        e.render()
+        return e
+
+    def finish(self, e):
+        """Circle the changed steps, then judge every step, so the only problems left are the ones under test."""
+        data = pair.load(e.args())
+        for item in data["items"]:
+            if expectation_is_change(item):
+                item["marks"] = [{"n": 1, "box": [0, 0, 900, 600], "label": "whole screen changed", "type": "change", "sides": "both"}]
+            item["verdict"], item["note"] = "match", "as asked"
+        pair.save(e.args(), data)
+        e.render()
+        data = pair.load(e.args())
+        for item in data["items"]:
+            item["verdict"], item["note"] = "match", "as asked"
+        pair.save(e.args(), data, rendered=True)
+        return e
+
+    def test_no_change_is_expected_and_passes(self):
+        e = self.finish(self.ready())
+        problems = [p for p in e.after_problems() if "step 3" in p]
+        self.assertEqual(problems, [])
+        state, label, problem = pair.step_outcome(e.args(), pair.load(e.args())["items"][2])
+        self.assertEqual((state, problem), ("unchanged", None))
+        self.assertTrue(label.startswith("NO CHANGE (expected:"), label)
+
+    def test_changed_step_says_changed_as_expected(self):
+        e = self.finish(self.ready())
+        state, label, problem = pair.step_outcome(e.args(), pair.load(e.args())["items"][0])
+        self.assertEqual((state, label, problem), ("changed", "CHANGED (as expected)", None))
+
+    def test_no_change_when_a_change_was_asked_fails_with_that_reason(self):
+        e = self.finish(self.ready(no_change_step=None))
+        bad = about(e.after_problems(), "NO CHANGE but a change was asked")
+        self.assertEqual(len(bad), 1, e.after_problems())
+        self.assertIn("step 3", bad[0])
+
+    def test_changed_when_no_change_was_expected_fails(self):
+        e = self.finish(self.ready(no_change_step=1, after_same=()))
+        bad = about(e.after_problems(), "CHANGED but no change was expected")
+        self.assertEqual(len(bad), 1, e.after_problems())
+        self.assertIn("step 1", bad[0])
+
+    def test_no_change_replaces_allow_identical(self):
+        e = self.finish(self.ready())
+        item = pair.load(e.args())["items"][2]
+        self.assertFalse(item["allow_identical"])
+        self.assertEqual(about(e.after_problems(), "look the same"), [])
+
+    def test_no_change_step_may_repeat_another_shot(self):
+        e = self.ready()
+        shutil.copy(e.ev / "before" / GOOD[0][1], e.ev / "before" / GOOD[2][1])
+        shutil.copy(e.ev / "before" / GOOD[0][1], e.ev / "after" / GOOD[2][1])
+        e.render()
+        self.assertEqual(about(e.before_problems(), "same picture"), [])
+
+    def test_no_change_needs_a_real_reason(self):
+        e = Evidence(self.tmp)
+        e.draw("before")
+        e.init()
+        e.item(3, asked="ok")
+        with self.assertRaises(SystemExit):
+            e.item(3, expect="no-change", why_no_change="no")
+        with self.assertRaises(SystemExit):
+            e.item(3, expect="no-change", asked="same")
+        e.item(3, expect="no-change", asked="The list must stay the same")
+        item = pair.load(e.args())["items"][2]
+        self.assertEqual((item["expect"], item["why_no_change"]), ("no-change", "The list must stay the same"))
+
+    def test_old_proof_file_without_expect_means_change(self):
+        e = self.finish(self.ready(no_change_step=None, after_same=()))
+        data = pair.load(e.args())
+        for item in data["items"]:
+            item.pop("expect", None)
+            item.pop("why_no_change", None)
+        pair.save(e.args(), data)
+        self.assertEqual(pair.expectation(data["items"][0]), "change")
+        pair.step_outcome(e.args(), data["items"][0])  # does not need the new fields
+
+    def test_render_separates_changed_and_unchanged(self):
+        e = self.ready()
+        base = e.ev / "compare"
+        self.assertTrue((base / "changed" / GOOD[0][1]).is_file())
+        self.assertTrue((base / "changed" / GOOD[1][1]).is_file())
+        self.assertTrue((base / "unchanged" / GOOD[2][1]).is_file())
+        self.assertEqual(list(base.glob("*.png")), [], "no flat pictures should be left in compare/")
+        index = (base / "index.md").read_text()
+        self.assertLess(index.index("## Changed (2)"), index.index("## Unchanged, as expected (1)"))
+        self.assertIn(f"`compare/unchanged/{GOOD[2][1]}`", index)
+        self.assertIn("NO CHANGE (expected:", index)
+
+    def test_render_again_moves_a_picture_when_its_result_changes(self):
+        e = self.ready()
+        shutil.copy(e.ev / "after" / GOOD[0][1], e.ev / "after" / GOOD[2][1])
+        e.render()
+        base = e.ev / "compare"
+        self.assertTrue((base / "changed" / GOOD[2][1]).is_file())
+        self.assertFalse((base / "unchanged" / GOOD[2][1]).exists(), "a stale copy is left in unchanged/")
+
+    def test_before_only_render_goes_to_pending_and_check_finds_it(self):
+        e = Evidence(self.tmp)
+        e.draw("before")
+        e.init()
+        e.render()
+        self.assertTrue((e.ev / "compare" / "pending" / GOOD[0][1]).is_file())
+        self.assertEqual(about(e.before_problems(), "no left half"), [])
+
+    def test_check_lists_the_two_groups(self):
+        e = self.finish(self.ready())
+        run = subprocess.run([sys.executable, "-B", str(TOOLS / "pair.py"), "check", KEY, "--dir", self.tmp],
+                             capture_output=True, text=True, check=False)
+        out = run.stdout
+        self.assertIn("Changed (2)", out)
+        self.assertIn("Unchanged, as expected (1)", out)
+        self.assertLess(out.index("Changed (2)"), out.index("Unchanged, as expected (1)"))
+        self.assertIn("NO CHANGE (expected:", out)
+        self.assertEqual(run.returncode, 0, out)
+        self.assertIn("Proof: COMPLETE", out)
+
+    def test_gate_after_accepts_identical_shot_for_a_no_change_step(self):
+        e = self.finish(self.ready())
+        run = subprocess.run([sys.executable, "-B", str(TOOLS / "proof.py"), "gate", "after", KEY, "--dir", self.tmp],
+                             capture_output=True, text=True, check=False)
+        self.assertNotIn("identical to the before image", run.stdout)
+        self.assertIn("NO CHANGE, expected:", run.stdout)
 
 
 if __name__ == "__main__":

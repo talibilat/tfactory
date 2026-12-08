@@ -1,9 +1,11 @@
+import argparse
 import os
 import shutil
 import subprocess
 import sys
 from pathlib import Path
 
+from design_skills import install_policy, verify
 
 ROOT = Path(__file__).resolve().parents[1]
 GRAMMARS = "go java javascript python rust tsx typescript".split()
@@ -19,7 +21,9 @@ def stale(destination):
 
 
 def link(target, destination, *, required=False, create=True):
-    if create and stale(destination):
+    if stale(destination):
+        if not create:
+            return True
         destination.unlink()
     if destination.is_symlink() or destination.exists():
         if destination.resolve() != target.resolve():
@@ -40,9 +44,12 @@ def run(*command):
 
 
 def main():
+    parser = argparse.ArgumentParser(description="Install tfactory skills and tools")
+    parser.add_argument("--links-only", action="store_true", help="Install links and design rules without reinstalling dependencies")
+    args = parser.parse_args()
     if sys.version_info < (3, 11):
         raise SystemExit("Install Python 3.11 or newer and run make install again.")
-    if not shutil.which("npm"):
+    if not args.links_only and not shutil.which("npm"):
         raise SystemExit("Install Node.js with npm and run make install again.")
 
     home = Path.home()
@@ -52,25 +59,30 @@ def main():
         Path(os.environ.get("CODEX_HOME") or home / ".codex") / "skills",
         home / ".cursor/skills",
     ]
-    skills = sorted(path.parent for path in (ROOT / "skills").glob("*/SKILL.md"))
-    for skill in skills:
-        link(skill, shared / skill.name, required=True, create=False)
+    verify()
+    skills = [(path.parent.name, path.parent) for path in sorted((ROOT / "skills").glob("*/SKILL.md"))]
+    for name, skill in skills:
+        link(skill, shared / name, required=True, create=False)
     link(ROOT / "tools", home / ".agents/tools", required=True, create=False)
 
     python = ROOT / ".venv/bin/python"
     tools = ROOT / "tools"
-    if not python.is_file():
-        run(sys.executable, "-m", "venv", ROOT / ".venv")
-    run(python, "-m", "pip", "install", "-r", ROOT / "requirements.txt",
-        "-e", tools / "crapper", "-e", tools / "mutator")
-    run(python, "-c", "import sys; from tree_sitter_language_pack import download; download(sys.argv[1:])", *GRAMMARS)
-    run("npm", "ci", "--prefix", tools / "lane")
+    if not args.links_only:
+        if not python.is_file():
+            run(sys.executable, "-m", "venv", ROOT / ".venv")
+        run(python, "-m", "pip", "install", "-r", ROOT / "requirements.txt",
+            "-e", tools / "crapper", "-e", tools / "mutator")
+        run(python, "-c", "import sys; from tree_sitter_language_pack import download; download(sys.argv[1:])", *GRAMMARS)
+        run("npm", "ci", "--prefix", tools / "lane")
+        run("npm", "ci", "--prefix", tools / "design")
 
-    for skill in skills:
-        canonical = shared / skill.name
+    for name, skill in skills:
+        canonical = shared / name
         link(skill, canonical, required=True)
         for agent in agents:
-            link(canonical, agent / skill.name)
+            link(canonical, agent / name)
+
+    install_policy(link)
 
     link(tools, home / ".agents/tools", required=True)
 
@@ -80,6 +92,7 @@ def main():
         "mutator": python.with_name("mutator"),
         "harden": ROOT / "tools/harden",
         "lane": ROOT / "tools/lane/lane",
+        "playwright-cli": ROOT / "tools/design/node_modules/.bin/playwright-cli",
     }
     for command, target in commands.items():
         link(target, bin_dir / command)

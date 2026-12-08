@@ -1,6 +1,6 @@
 # Lanes for other projects
 
-Use `lane compose` for any project with Docker Compose. A lane is a Compose project named after its worktree path and your lane name. Different names or worktrees get separate containers, networks, volumes and host ports. No Jira ticket, Aruva stack or Aruva config is needed.
+Use `lane compose` for any project with Docker Compose. A lane is a Compose project named after its worktree path and your lane name. Different names or worktrees get separate containers, networks, volumes and host ports. It needs no Jira ticket, Aruva stack or Aruva config.
 
 1. Work from the project checkout or pass `--project-dir <worktree>`. Use its Compose file or pass `-f compose.lane.yaml` before the command. Repeat `-f` for an override. Use the same directory and files for every command.
 2. Use named volumes for writable data. Remove fixed container names and shared networks or volumes. Publish any web port to localhost without fixing the host port. For example:

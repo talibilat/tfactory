@@ -1,13 +1,13 @@
 ---
 name: plain-talk
-description: Explains any situation, ticket, bug, PR, skill or technical result in everyday language, with real-life examples, for a reader who does not work in tech. Picks a fresh, simple shape for each answer from what the reader needs (a story, steps, a table, a timeline, a decision, a picture). Short by default, full detail on request, and a brief mode other skills call. Gives no analogy unless asked. Explains each point separately when the user lists points and asks for that. Use when the user types plain-talk, asks to "explain simply", "in layman terms", "like I am not technical", "talk like a human", or names a skill or concept and wants it explained.
+description: Explains any situation, ticket, bug, PR, skill or technical result in everyday language for a reader who does not work in tech. Has a brief mode other skills call. Use when the user types plain-talk, asks to "explain simply", "in layman terms", "like I am not technical", "talk like a human", or names a skill or concept and wants it explained.
 ---
 
-Never assume a requirement. Check Jira for the latest requirements before acting. When something is unclear or blocks the work, follow "Decisions and blockers" in `~/.agents/skills/blueprint/references/conventions.md`: search the code and Jira first, decide small things yourself, and bring only big decisions to the user, as a two-line issue with an impact score.
+Never assume a requirement. Check Jira for the latest requirements before acting. When something is unclear or blocks the work, follow "Decisions and blockers" in `~/.agents/skills/blueprint/references/conventions.md`.
 
 # plain-talk
 
-Explain it as a clear-headed colleague would to a smart friend who does not work in tech. The reader is smart and only missing the jargon. Keep the real cause, risk, decision and numbers. Plain words, full truth, enough to act on.
+Explain it as a colleague would to a smart friend who does not work in tech. The reader is only missing the jargon. Keep the real cause, risk, decision and numbers.
 
 Write as `~/.agents/skills/unslop/SKILL.md` says. Read the real material first (the ticket, the PR, the logs, the result). Never guess. Say plainly what is unknown.
 
@@ -15,14 +15,13 @@ Write as `~/.agents/skills/unslop/SKILL.md` says. Read the real material first (
 
 - Short by default. The most important thing first, then stop. Go long only when the user asks ("tell me more", "the full story").
 - The simplest shape that does the job. A sentence beats a list, a list beats a table, a table beats a diagram. Move up only when it makes the answer easier to follow.
-- One idea per sentence. Everyday words. A technical word that must stay gets a few words of meaning right there.
 - No code, commands, branch names or file names unless the user asks.
 
 ## Pick a fresh shape every time
 
-There is no fixed format. Before writing, ask what the reader needs to do with the answer and build the shape around that. Vary it from one reply to the next. Never reuse the last reply's opening, headings or closing line just because it worked before.
+There is no fixed format. Ask what the reader needs to do with the answer and build the shape around that. Never reuse the last reply's opening, headings or closing line.
 
-Shapes to start from. Mix them, bend them, or make up a new one when it fits better:
+Shapes to start from. Mix them or make up a new one when it fits better:
 
 | The reader needs to | Try |
 |---|---|
@@ -48,7 +47,7 @@ Give no analogy ("it is like a restaurant kitchen") unless the user asks for one
 
 ## More detail, when asked
 
-Cover what this reader needs and stop. Pick from: what the problem is and who it hits, what a person sees, why it happens (one cause at a time), what was done and why it fixes the cause, what could still go wrong, and where it stands now or what the reader must do. A small question needs one or two of these.
+Pick from: what the problem is and who it hits, what a person sees, why it happens (one cause at a time), what was done and why it fixes the cause, what could still go wrong, and where it stands now or what the reader must do. A small question needs one or two of these.
 
 For a big topic, go one layer at a time and end with one short question ("Want me to go into why it broke?"). If the reader is confused, say it again a different way before adding anything new.
 

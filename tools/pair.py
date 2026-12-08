@@ -9,7 +9,8 @@ step is checked against what was asked, and the picture is rebuilt.
                                                  rename: it takes the new file names and keeps
                                                  every purpose, mark, verdict and reason.
                                                  --force starts over and drops them all
-  pair.py item     <KEY> N [--looking-at T] [--asked T] [--allow-identical WHY]
+  pair.py item     <KEY> N [--looking-at T] [--asked T] [--expect change|no-change]
+                          [--why-no-change WHY] [--allow-identical WHY]
                           [--allow-duplicate WHY] [--allow-generic WHY] [--allow-name WHY]
                           [--allow-small WHY]
   pair.py textshot <KEY> N before|after [--title "$ command"]
@@ -19,7 +20,9 @@ step is checked against what was asked, and the picture is rebuilt.
                           [--sides both|before|after] [--before-box x,y,w,h] | --clear
   pair.py ignore   <KEY> N --box x,y,w,h --reason T
   pair.py verdict  <KEY> N match|no-match --note T
-  pair.py render   <KEY>                         build compare/<step>.png for every step
+  pair.py render   <KEY>                         build the compare/ pictures: compare/changed/,
+                                                 compare/unchanged/ (and compare/pending/ while the
+                                                 after shot is missing), plus compare/index.md
   pair.py check    <KEY> [--stage before|after]  COMPLETE or NOT COMPLETE (exit 0 or 1)
   pair.py shots    <KEY> [--stage before|after]  table of the shots in one set and what
                                                  changed since the previous shot
@@ -36,6 +39,15 @@ change `diff` can see), or no step in the proof file at all. Only a recorded rea
 lets one through: --allow-generic, --allow-name or --allow-duplicate on `item`. Every
 reason needs at least three words. --allow-small lets proof.py pass a picture under
 600x300, and only when the step's 'looking at' line says it is a crop or zoom.
+
+Each step says what it expects. The default is `change`: the after shot must differ from the
+before shot, and every change must be circled. `--expect no-change` says the screen must stay
+the same (a page the fix must not touch), and it needs a reason of at least three words in
+--why-no-change or --asked. Every step then gets one plain result: CHANGED (as expected),
+NO CHANGE (expected, with the reason), or a failure: NO CHANGE but a change was asked, or
+CHANGED but no change was expected. A failure makes `check` print NOT COMPLETE. `render` keeps
+the changed pictures apart from the unchanged ones, and `check` and `shots` list the two groups
+separately.
 
 A picture wider than 1800 px is compared at a larger size than the 900 px view, so a
 changed digit in 16 px text on a 3840 px screenshot still counts. Its changes are
@@ -75,6 +87,7 @@ pic img view ui before after here see look looking capture captured proof eviden
 final png jpg jpeg webp
 """.split())
 MIN_REASON_WORDS = 3
+COMPARE_DIRS = ("changed", "unchanged", "pending")  # where render puts each step's picture
 REASONS = ("allow_identical", "allow_duplicate", "allow_generic", "allow_name", "allow_small")
 # A placeholder as the templates write it: <what this shot shows and why it is here, in one line>.
 # It starts with a lower case letter and has a space, so <select> and "3 < 5 and > 1" are not one.
@@ -456,7 +469,8 @@ def rows_from_repro(args):
             "kind": "terminal" if name.endswith(".txt") else "ui",
             "looking_at": cells[0] if cells else "",
             "asked": cells[1] if len(cells) > 1 else "",
-            "marks": [], "ignore": [], "verdict": "pending", "note": "", **{field: "" for field in REASONS},
+            "marks": [], "ignore": [], "verdict": "pending", "note": "", "expect": "change", "why_no_change": "",
+            **{field: "" for field in REASONS},
         })
     return items
 
@@ -494,6 +508,21 @@ def cmd_item(args):
         item["looking_at"] = args.looking_at
     if args.asked is not None:
         item["asked"] = args.asked
+    expect = getattr(args, "expect", None)
+    why = getattr(args, "why_no_change", None)
+    if why is not None:
+        if why.strip() and len(why.split()) < MIN_REASON_WORDS:
+            sys.exit(f"--why-no-change needs a real reason of at least {MIN_REASON_WORDS} words, or \"\" to remove it")
+        item["why_no_change"] = why.strip()
+    if expect is not None:
+        if expect == "no-change":
+            reason = (item.get("why_no_change") or "").strip() or (args.asked or "").strip()
+            if len(reason.split()) < MIN_REASON_WORDS:
+                sys.exit(f"--expect no-change needs a reason of at least {MIN_REASON_WORDS} words: say why this screen must stay "
+                         f"the same, with --why-no-change or --asked")
+            item["why_no_change"] = item.get("why_no_change") or reason
+        item["expect"] = expect
+        item["verdict"], item["note"] = "pending", ""  # a different expectation must be judged again
     for field in REASONS:
         reason = getattr(args, field, None)
         if reason is None:
@@ -503,6 +532,8 @@ def cmd_item(args):
         item[field] = reason.strip()
     save(args, data)
     print(f"step {args.n}: looking at '{item['looking_at']}', asked '{item['asked']}'")
+    if expectation(item) == "no-change":
+        print(f"step {args.n}: expects NO CHANGE because: {no_change_reason(item)}")
     for field in REASONS:
         if item.get(field):
             print(f"step {args.n}: {field.replace('_', ' ')} because: {item[field]}")
@@ -517,6 +548,45 @@ def small_allowed(item):
     """True when a shot under proof.py's size floor may pass: its 'looking at' line says it is a
     crop or zoom, and a reason is recorded with --allow-small."""
     return bool(item and item.get("allow_small") and CROP_WORDS.search(item.get("looking_at", "")))
+
+
+def expectation(item):
+    """'no-change' when the step says its screen must stay the same, else 'change'. An old proof
+    file with no 'expect' field means 'change'."""
+    return "no-change" if item and item.get("expect") == "no-change" else "change"
+
+
+def no_change_reason(item):
+    return (item.get("why_no_change") or item.get("asked") or "").strip()
+
+
+def step_outcome(args, item):
+    """(state, label, problem) for one step. state is 'changed', 'unchanged' or 'pending' (an
+    after shot is missing or cannot be opened). label is the plain result. problem is a line
+    for `check` when the result is not what the step expected, else None."""
+    b = find_image(ev(args) / "before", item["step"])
+    a = find_image(ev(args) / "after", item["step"])
+    if b is None or a is None:
+        return "pending", "pending (after not captured yet)", None
+    try:
+        changes = pair_diff(b, a)[0]
+    except ShotError as err:
+        return "pending", f"pending ({err})", None
+    n, key = item["n"], args.key
+    if expectation(item) == "no-change":
+        if changes:
+            return "changed", "CHANGED but no change was expected", (
+                f"step {n}: CHANGED but no change was expected ({no_change_reason(item)}). The after shot differs from the before shot. "
+                f"Find out why the screen changed and fix it, or retake the shot. If a change is right, say so with pair.py item {key} {n} --expect change")
+        return "unchanged", f"NO CHANGE (expected: {no_change_reason(item)})", None
+    if changes:
+        return "changed", "CHANGED (as expected)", None
+    if item.get("allow_identical"):
+        return "unchanged", f"NO CHANGE (allowed: {item['allow_identical']})", None
+    return "unchanged", "NO CHANGE but a change was asked", (
+        f"step {n}: NO CHANGE but a change was asked: before and after look the same, so nothing shows the fix. Check the fix is running, "
+        f"retake the after picture, or record why with pair.py item {key} {n} --allow-identical. "
+        f"If the screen must stay the same, say so with pair.py item {key} {n} --expect no-change --why-no-change \"<why>\"")
 
 
 def sizes(args, item):
@@ -611,7 +681,12 @@ def render_item(args, item):
 
     probe = ImageDraw.Draw(Image.new("RGB", (10, 10)))
     f_txt, f_bar, f_big = font(22), font(34), font(26)
+    state, label, _ = step_outcome(args, item)
     caption = wrap(probe, f"LOOKING AT   {item['looking_at']}", f_txt, total_w - 40) + wrap(probe, f"ASKED   {item['asked']}", f_txt, total_w - 40)
+    if expectation(item) == "no-change":
+        caption += wrap(probe, f"EXPECTED   NO CHANGE. {no_change_reason(item)}", f_txt, total_w - 40)
+    if an:
+        caption += wrap(probe, f"RESULT   {label}", f_txt, total_w - 40)
     legend = []
     for m in item["marks"]:
         legend += wrap(probe, f"{m['n']}   {m['label']}", f_txt, total_w - 80)
@@ -631,7 +706,8 @@ def render_item(args, item):
 
     d.rectangle([0, bar_h, total_w, bar_h + cap_h], fill=(240, 240, 240))
     for i, line in enumerate(caption):
-        d.text((20, bar_h + 12 + i * 30), line, fill=(30, 30, 30), font=f_txt)
+        bad = line.startswith("RESULT") and (label.startswith("CHANGED but") or label.startswith("NO CHANGE but"))
+        d.text((20, bar_h + 12 + i * 30), line, fill=RED if bad else (30, 30, 30), font=f_txt)
 
     top = bar_h + cap_h
     left = bn.copy()
@@ -660,7 +736,7 @@ def render_item(args, item):
             d.text((20, y), line, fill=(30, 30, 30), font=f_txt)
             y += 30
 
-    out = ev(args) / "compare"
+    out = ev(args) / "compare" / state  # changed/, unchanged/ or pending/
     out.mkdir(parents=True, exist_ok=True)
     drop_compare(args, item["step"])
     target = out / (item["step"] + ".png")
@@ -672,12 +748,75 @@ def render_item(args, item):
     return target, "both halves" if an else "left half only (after pending)"
 
 
+def compare_folders(args):
+    base = ev(args) / "compare"
+    return [base / name for name in COMPARE_DIRS] + [base]  # the flat folder is where older runs wrote
+
+
+def compare_image(args, step):
+    """A step's comparison picture, wherever render put it (changed/, unchanged/, pending/, or the flat compare/)."""
+    for folder in compare_folders(args):
+        found = find_image(folder, step)
+        if found:
+            return found
+    return None
+
+
 def drop_compare(args, step):
-    """Delete a step's comparison image, so a stale one is never attached or published."""
-    for ext in (".png", ".jpg"):
-        stale = ev(args) / "compare" / (step + ext)
-        if stale.exists():
-            stale.unlink()
+    """Delete a step's comparison image from every compare folder, so a stale one is never attached or published."""
+    for folder in compare_folders(args):
+        for ext in (".png", ".jpg"):
+            stale = folder / (step + ext)
+            if stale.exists():
+                stale.unlink()
+
+
+def sections(args, data):
+    """The steps in the order a reviewer reads them: [(title, [(item, state, label, problem, picture)])].
+    Changed pictures come first, then the unchanged ones that were expected, then the rest."""
+    groups = OrderedDict((name, []) for name in ("changed", "unchanged-ok", "unchanged-bad", "pending"))
+    for item in sorted(data["items"], key=lambda i: i["n"]):
+        state, label, problem = step_outcome(args, item)
+        key = state if state != "unchanged" else ("unchanged-bad" if problem else "unchanged-ok")
+        groups[key].append((item, state, label, problem, compare_image(args, item["step"])))
+    titles = {"changed": "Changed", "unchanged-ok": "Unchanged, as expected",
+              "unchanged-bad": "Unchanged, but a change was asked", "pending": "Not captured yet"}
+    return [(f"{titles[k]} ({len(rows)})", rows) for k, rows in groups.items() if rows or k in ("changed", "unchanged-ok")]
+
+
+def write_index(args, data):
+    """compare/index.md: the changed steps first, then the unchanged ones, so a reviewer can check each group on its own."""
+    lines = [f"# Proof for {args.key}", ""]
+    for title, rows in sections(args, data):
+        lines += [f"## {title}", ""]
+        if not rows:
+            lines += ["None.", ""]
+            continue
+        lines += ["| Step | Purpose | Asked | Result | Verdict | Picture |", "|---|---|---|---|---|---|"]
+        for item, _, label, _, picture in rows:
+            where = f"`compare/{picture.parent.name}/{picture.name}`" if picture and picture.parent.name in COMPARE_DIRS else (f"`compare/{picture.name}`" if picture else "none")
+            cells = [item["looking_at"], item["asked"], label]
+            cells = [c.replace("|", "/").replace("\n", " ") for c in cells]
+            lines.append(f"| {item['n']} | {cells[0]} | {cells[1]} | {cells[2]} | {item['verdict']} | {where} |")
+        lines.append("")
+    out = ev(args) / "compare"
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "index.md").write_text("\n".join(lines))
+
+
+def group_lines(args, data):
+    """The after set grouped by result, for `check` and `shots`: changed steps first, unchanged ones after."""
+    lines = ["-- before vs after, by result"]
+    for title, rows in sections(args, data):
+        lines.append(f"{title}")
+        if not rows:
+            lines.append("  none")
+            continue
+        for item, _, label, _, _ in rows:
+            purpose = item["looking_at"].replace("|", "/")
+            purpose = purpose if len(purpose) <= 60 else purpose[:57] + "..."
+            lines.append(f"  step {item['n']}: {label}. {purpose}")
+    return lines
 
 
 def cmd_render(args):
@@ -689,11 +828,13 @@ def cmd_render(args):
             print(f"FAIL  step {item['n']}: {state}")
             bad += 1
             continue
-        print(f"ok    compare/{target.name}  ({state})")
-        rows.append(f"| {item['n']} | {item['looking_at']} | {item['asked']} | {item['verdict']} | `compare/{target.name}` |")
+        shown = f"{target.parent.name}/{target.name}"
+        print(f"ok    compare/{shown}  ({state})")
+        rows.append(f"| {item['n']} | {item['looking_at']} | {item['asked']} | {item['verdict']} | `compare/{shown}` |")
     out = ev(args) / "compare"
     if rows:
         (out / "compare.md").write_text("| # | Looking at | Asked | Result | Picture |\n|---|---|---|---|---|\n" + "\n".join(rows) + "\n")
+        write_index(args, data)
     save(args, data, rendered=True)
     return 1 if bad else 0
 
@@ -811,8 +952,8 @@ def set_shot_problems(args, data, stage):
         found.append(f"{stage}/{path.name} cannot be opened ({why}), so it is left out of the comparisons. Retake it")
     steps = [(item, path) for item, path in steps if path not in broken]
     for j, (later, later_path) in enumerate(steps):
-        if later.get("allow_duplicate"):
-            continue
+        if later.get("allow_duplicate") or expectation(later) == "no-change":
+            continue  # a step that expects no change may show the same screen as another step
         for earlier, earlier_path in steps[:j]:
             how = sameness(earlier_path, later_path)
             if how:
@@ -881,7 +1022,7 @@ def problems_before(args):
             found.append(f"step {n}: 'looking at' and 'asked' must both be written (pair.py item)")
         if find_image(ev(args) / "before", item["step"]) is None:
             found.append(f"step {n}: before/{item['step']} has no image" + (" (terminal step: run pair.py textshot)" if item["kind"] == "terminal" else ""))
-        elif find_image(ev(args) / "compare", item["step"]) is None:
+        elif compare_image(args, item["step"]) is None:
             found.append(f"step {n}: no left half yet. Run pair.py render {args.key}")
     found += item_shot_problems(args, data)
     found += set_shot_problems(args, data, "before")
@@ -910,19 +1051,20 @@ def problems_after(args):
             continue
         changes = pair_diff(b, a)[0]
         boxes = [m["box"] for m in item["marks"]] + [i["box"] for i in item["ignore"]]
-        if not changes and not item["allow_identical"]:
-            found.append(f"step {n}: before and after look the same, so nothing shows the fix. Check the fix is running, retake the after picture, "
-                         f"or record why with pair.py item {args.key} {n} --allow-identical")
-        for i, r in enumerate(changes, 1):
-            if not covered(r, boxes):
-                found.append(f"step {n}: change {i} at {r[0]},{r[1]},{r[2]},{r[3]} is not marked. Run pair.py diff {args.key} {n}, then pair.py mark with a label")
-        if not item["marks"]:
-            found.append(f"step {n}: nothing is circled. Add at least one numbered mark with a label")
+        problem = step_outcome(args, item)[2]
+        if problem:
+            found.append(problem)
+        if expectation(item) == "change":  # a step that expects no change has nothing to circle
+            for i, r in enumerate(changes, 1):
+                if not covered(r, boxes):
+                    found.append(f"step {n}: change {i} at {r[0]},{r[1]},{r[2]},{r[3]} is not marked. Run pair.py diff {args.key} {n}, then pair.py mark with a label")
+            if not item["marks"]:
+                found.append(f"step {n}: nothing is circled. Add at least one numbered mark with a label")
         if item["verdict"] == "pending":
             found.append(f"step {n}: not judged yet. Compare it with what was asked, then run pair.py verdict")
         elif item["verdict"] == "no-match":
             found.append(f"step {n}: DOES NOT MATCH what was asked. {item['note']}")
-        shown = find_image(ev(args) / "compare", item["step"])
+        shown = compare_image(args, item["step"])
         if data.get("rendered", 0) < data.get("modified", 0) or (shown and shown.stat().st_mtime < max(b.stat().st_mtime, a.stat().st_mtime)):
             found.append(f"step {n}: the picture is out of date. Run pair.py render {args.key}")
     found += set_shot_problems(args, data, "after")
@@ -933,6 +1075,9 @@ def cmd_shots(args):
     data = load(args)
     for line in shot_table(args, args.stage) or [f"no shots in {args.stage}/ yet"]:
         print(line)
+    if args.stage == "after":
+        for line in group_lines(args, data):
+            print(line)
     found = item_shot_problems(args, data) + set_shot_problems(args, data, args.stage)
     for line in found:
         print(f"  - {line}")
@@ -948,6 +1093,9 @@ def cmd_check(args):
         label = "Proof"
     for stage in ("before",) if args.stage == "before" else ("before", "after"):
         for line in shot_table(args, stage):
+            print(line)
+    if args.stage != "before" and manifest_path(args).exists():
+        for line in group_lines(args, load(args)):
             print(line)
     if not found:
         print(f"{label}: COMPLETE")
@@ -975,6 +1123,8 @@ def main():
     sp = add("item", cmd_item, True)
     sp.add_argument("--looking-at")
     sp.add_argument("--asked")
+    sp.add_argument("--expect", choices=["change", "no-change"], help="change (default): the after shot must differ. no-change: the screen must stay the same")
+    sp.add_argument("--why-no-change", help="why this screen must stay the same (at least three words). --asked also counts")
     sp.add_argument("--allow-identical", help="why the before and after of this step may look the same")
     sp.add_argument("--allow-duplicate", help="why this shot may match another shot in the same set")
     sp.add_argument("--allow-generic", help="why this shot's 'looking at' line may stay generic or repeated")

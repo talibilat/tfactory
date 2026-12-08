@@ -1,6 +1,6 @@
 # Type-specific checklists
 
-Identify the layers of the ticket and apply the matching list on top of the general positive, negative and edge cases.
+Apply the list for each layer the ticket touches, on top of the general cases.
 
 ## Front end
 

@@ -10,7 +10,7 @@ Docker Desktop with Compose v2.20 or newer (the `include` key with `env_file`), 
 npm --prefix ~/.agents/tools/lane install
 ```
 
-This installs `playwright-core` only. It drives your existing Chrome, so no browser download.
+This installs `playwright-core` only. It drives your existing Chrome.
 
 ## 2. The base stack
 
@@ -20,7 +20,7 @@ Lanes borrow stateless services from one always-on stack built from `origin/dev`
 - a folder with dev checkouts `uok-be`, `uok-ai`, `uok-fe`, each with a working `.env` (lanes read these `.env` files and never copy them into worktrees). `uok-be/.env` must hold the same `DOC_PARSER_INTERNAL_TOKEN` and `CONTENT_EXTRACTOR_INTERNAL_TOKEN` the base's parser and extractor use;
 - built images for the backend, AI service and frontend, used by any lane that does not build that repo.
 
-`lane up` attaches those five shared services to the Docker network `aruva-lanes-shared` with the aliases `shared-<service>`. This adds a network to running containers without restarting them. If the base stack is recreated, the next `lane up` attaches them again.
+`lane up` attaches those five shared services to the Docker network `aruva-lanes-shared` with the aliases `shared-<service>`, without restarting them. If the base stack is recreated, the next `lane up` attaches them again.
 
 ## 3. Config
 
@@ -76,4 +76,4 @@ where base is `PORT_BASE + N*100`.
 
 A lane uses about 2 GB of Docker memory while idle (backend in single-process mode about 400 MB, AI service 500 to 800 MB, Neo4j 600 MB, the rest small), measured on lane 1. Each container has a hard cap, so one runaway service cannot take all of Docker's memory.
 
-Docker Desktop's memory limit should stay at or below `DOCKER_VM_MAX_MIB` (20 GB on this 48 GB Mac). It was 32 GB, which left 16 GB for macOS, T3 Code, Chrome and Teams, and the Mac ran out of memory. Change it by hand in Docker Desktop, Settings, Resources. This restarts Docker and stops every running stack, so tell the user first. `lane doctor` warns when the limit is too high. `MAX_LANES` sets the number of lanes at once, and further `lane up` calls wait in the queue.
+Docker Desktop's memory limit should stay at or below `DOCKER_VM_MAX_MIB` (20 GB on this 48 GB Mac). Change it by hand in Docker Desktop, Settings, Resources. This restarts Docker and stops every running stack, so tell the user first. `lane doctor` warns when the limit is too high.

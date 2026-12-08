@@ -96,7 +96,7 @@ Posted first after planning. Write it with the `plain-talk` skill in brief mode,
 Example for a caching bug:
 
 > **What is wrong.** New chats are saved, but the chat list shows them empty (`01-empty-chat.png`).
-> **Why.** The app keeps a stored copy of each chat so it loads fast. Saving a chat updates the database but not that copy, so the list reads the old one. A banking app that shows yesterday's balance after a transfer does the same thing.
+> **Why.** The app keeps a stored copy of each chat so it loads fast. Saving a chat updates the database but not that copy, so the list reads the old one.
 > **The fix.** Refresh the stored copy whenever a chat is saved, and add a test that saves a chat and checks the list.
 > **What could go wrong.** Two other screens read the same copy, so the live run checks both.
 

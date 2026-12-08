@@ -21,6 +21,6 @@ Pick the role that fits the job:
 
 Rules:
 
-- The preamble comes first and does not replace the brief. The brief still gives the goal, the paths to read, what the agent owns and must leave alone, where to write the result and the reply limit.
+- The preamble comes first and does not replace the brief (see "Agents" in the conventions file for what a brief holds).
 - A read-only agent stays read-only. "Work and code like a careful human" never lets it edit.
 - Agents never rename the chat. Only the main chat does, as "Chat titles" in the conventions file says.

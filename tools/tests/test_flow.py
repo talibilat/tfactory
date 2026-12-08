@@ -19,7 +19,6 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 
 import flow  # noqa: E402
-from test_flow_approval import make_key, sign  # noqa: E402
 
 KEY = "ARPP-1"
 GIT_ENV = {
@@ -62,12 +61,17 @@ def run(*argv):
 
 
 class Base(unittest.TestCase):
+    GATES_ON = True  # crap and mutation are off by default in flow.py. Most tests cover them, so turn them on.
+
     def setUp(self):
         self.root = Path(os.path.realpath(tempfile.mkdtemp(prefix="flow-")))
         self.addCleanup(shutil.rmtree, self.root, True)
         self.scratch = self.root / ".scratch"
         self.scratch.mkdir()
         self.task = self.root / "worktrees" / KEY
+        if self.GATES_ON:
+            code, out, err = run("enable", KEY, "both", "--reason", "the prompt asked for both", "--dir", str(self.scratch))
+            self.assertEqual(code, 0, err)
 
     def make_repo(self, name, files=None):
         """A clone of a fresh origin in the task folder, on the task branch, with files committed."""
@@ -128,16 +132,6 @@ class Base(unittest.TestCase):
         git(other, "push", "-q", "origin", "HEAD:main")
         return git(other, "rev-parse", "HEAD")
 
-    def trust_file(self, exists):
-        """Point flow_approval at a trust file that exists or not, for this test only."""
-        path = self.root / "trust" / "allowed_signers"
-        if exists:
-            path.parent.mkdir()
-            path.write_text("")
-        patcher = mock.patch.object(flow.approval, "TRUST_FILE", str(path))
-        patcher.start()
-        self.addCleanup(patcher.stop)
-
 
 class NoReports(Base):
     def test_board_says_done_but_no_reports(self):
@@ -157,7 +151,7 @@ class NoReports(Base):
         line = next(l for l in out.splitlines() if l.startswith("BLOCKED be mutation"))
         self.assertIn(f"flow.py record {KEY} {path} mutation", line)
         self.assertIn("--count sites=N --count killed=N --count survived=N --count uncovered=N", line)
-        self.assertIn("flow_approval.py new ARPP-1 waive-mutation", out)
+        self.assertIn("or a user waiver: flow.py waive ARPP-1", out)
 
     def test_no_task_folder(self):
         code, out, _ = self.next()
@@ -592,64 +586,46 @@ class Waivers(Base):
         self.record(self.be, "crap")
         self.record(self.be, "mutation", "failed", ["sites=8", "killed=7", "survived=1", "uncovered=0"])
         self.head = git(self.be, "rev-parse", "HEAD")
-        self.keys = self.root / "keys"
-        self.keys.mkdir(mode=0o700)
-        self.approver = make_key(str(self.keys), "approver")
-        self.rogue = make_key(str(self.keys), "rogue")
-        trust_dir = self.root / "etc-tstack"
-        trust_dir.mkdir(mode=0o755)
-        trust = trust_dir / "allowed_signers"
-        kind, blob = Path(self.approver + ".pub").read_text().split()[:2]
-        trust.write_text(f'{flow.approval.IDENTITY} namespaces="{flow.approval.NAMESPACE}" {kind} {blob}\n')
-        trust.chmod(0o644)
-        for name, value in (("TRUST_FILE", str(trust)), ("TRUSTED_UIDS", frozenset({0, os.getuid()}))):
-            patcher = mock.patch.object(flow.approval, name, value)
-            patcher.start()
-            self.addCleanup(patcher.stop)
         self.waivers = flow.waivers_dir(self.scratch, KEY)
         self.waivers.mkdir(parents=True)
 
-    def waiver(self, name, key=KEY, check="mutation", head=None, signer=None, reason="tests need a GPU"):
-        request = flow.approval.new_request(
-            key, flow.waiver_stage(check), flow.waiver_context("be", head or self.head), reason
-        )
+    def waiver(self, name, key=KEY, check="mutation", head=None, approved=True, reason="tests need a GPU"):
+        request = {
+            "key": key,
+            "stage": flow.waiver_stage(check),
+            "context": flow.waiver_context("be", head or self.head),
+            "reason": reason,
+        }
+        if approved:
+            request["approved_in_chat"] = True
         path = self.waivers / f"{name}.json"
         path.write_text(json.dumps(request))
-        if signer:
-            sig = sign(signer, flow.approval.payload(request), name=name + ".payload")
-            shutil.copy(sig, path.with_suffix(".sig"))
         return path
 
-    def test_agent_written_waivers_are_rejected(self):
+    def test_waivers_without_a_chat_approval_are_rejected(self):
         (flow.evidence_dir(self.scratch, KEY) / "SKIPPED-BY-USER.txt").write_text("user said skip mutation\n")
         (self.waivers / "note.json").write_text(json.dumps({"waived": True, "check": "mutation"}))
-        self.waiver("unsigned")
-        self.waiver("rogue", signer=self.rogue)
-        forged = self.waiver("forged")
-        forged.with_suffix(".sig").write_text("-----BEGIN SSH SIGNATURE-----\nAAAA\n-----END SSH SIGNATURE-----\n")
+        self.waiver("unapproved", approved=False)
+        (self.waivers / "string.json").write_text(json.dumps(
+            {"key": KEY, "stage": "waive-mutation", "context": f"repo=be head={self.head}",
+             "reason": "x", "approved_in_chat": "true"}
+        ))
         code, out, _ = self.next()
         self.assertEqual(code, 1)
         self.assertIn("BLOCKED be mutation: failed", out)
-        self.assertIn("Not approved: forged.json, rogue.json, unsigned.json", out)
+        self.assertIn("Not approved in chat: string.json, unapproved.json", out)
         self.assertNotIn("waived by user", out)
 
-    def test_signed_waiver_for_another_scope_is_rejected(self):
-        self.waiver("other-key", key="ARPP-2", signer=self.approver)
-        self.waiver("other-check", check="crap", signer=self.approver)
-        self.waiver("old-head", head="1" * 40, signer=self.approver)
+    def test_waiver_for_another_scope_is_rejected(self):
+        self.waiver("other-key", key="ARPP-2")
+        self.waiver("other-check", check="crap")
+        self.waiver("old-head", head="1" * 40)
         code, out, _ = self.next()
         self.assertEqual(code, 1)
         self.assertNotIn("waived by user", out)
 
-    def test_expired_waiver_is_rejected(self):
-        self.waiver("late", signer=self.approver)
-        with mock.patch.object(flow.approval, "_now", return_value=flow.approval._now() + flow.approval.MAX_TTL + 1):
-            code, out, _ = self.next()
-        self.assertEqual(code, 1)
-        self.assertIn("Not approved: late.json", out)
-
     def test_valid_waiver_is_accepted_and_shown_as_waived(self):
-        self.waiver("be-mutation", signer=self.approver)
+        self.waiver("be-mutation")
         code, out, _ = self.next()
         self.assertEqual(code, 0, out)
         self.assertEqual(out.splitlines()[0], f"{KEY}: ready for inspection with 1 waiver.")
@@ -663,7 +639,7 @@ class Waivers(Base):
         self.assertNotIn("  mutation  passed", full)
 
     def test_waiver_does_not_survive_a_new_commit(self):
-        self.waiver("be-mutation", signer=self.approver)
+        self.waiver("be-mutation")
         self.assertEqual(self.next()[0], 0)
         self.commit(self.be, {"app.py": "x = 9\n"})
         code, out, _ = self.next()
@@ -671,7 +647,7 @@ class Waivers(Base):
         self.assertNotIn("waived by user", out)
 
     def test_waiver_does_not_cover_uncommitted_changes(self):
-        self.waiver("be-mutation", signer=self.approver)
+        self.waiver("be-mutation")
         (self.be / "app.py").write_text("x = 5\n")
         code, out, _ = self.next()
         self.assertEqual(code, 1)
@@ -680,29 +656,28 @@ class Waivers(Base):
     def test_unreadable_waiver_file_is_skipped_with_a_note(self):
         (self.waivers / "deep.json").write_text("[" * 30000 + "]" * 30000)
         (self.waivers / "broken.json").write_text("{not json")
-        self.waiver("be-mutation", signer=self.approver)
+        self.waiver("be-mutation")
         code, out, _ = self.next()
         self.assertEqual(code, 0, out)
         self.assertIn("SKIPPED waiver deep.json: it cannot be read (file is nested too deeply)", out)
         self.assertIn("SKIPPED waiver broken.json: it cannot be read (", out)
         self.assertIn("WAIVED be mutation", out)
 
-    def test_waiver_hint_matches_what_next_accepts(self):
+    def test_waive_command_matches_what_next_accepts(self):
         _, out, _ = self.next()
-        hint = next(l for l in out.splitlines() if "flow_approval.py new" in l)
-        self.assertIn(f"waive-mutation 'repo=be head={self.head}'", hint)
-        # Run the printed command for real, with a reason in place of the placeholder.
-        argv = shlex.split(hint.split("flow_approval.py ", 1)[1].replace("<reason>", "no GPU runner"))
-        script = str(Path(flow.__file__).with_name("flow_approval.py"))
-        made = subprocess.run([sys.executable, "-I", script, *argv], capture_output=True, text=True, check=True)
-        request_file = self.waivers / "from-hint.json"
-        request_file.write_text(made.stdout)
-        request = json.loads(made.stdout)
-        sig = sign(self.approver, flow.approval.payload(request), name="from-hint.payload")
-        shutil.copy(sig, request_file.with_suffix(".sig"))
+        hint = next(l for l in out.splitlines() if "flow.py waive" in l)
+        self.assertIn(f"flow.py waive {KEY} {self.be} mutation --reason", hint)
+        argv = shlex.split(hint.split("flow.py ", 1)[1].replace("<why the user waived it>", "no GPU runner"))
+        code, made, err = run(*argv, "--dir", str(self.scratch))
+        self.assertEqual(code, 0, made + err)
+        self.assertIn(f"waived be mutation at {self.head[:12]}", made)
         code, out, _ = self.next()
         self.assertEqual(code, 0, out)
-        self.assertIn("Reason: no GPU runner. Request from-hint.json", out)
+        self.assertIn("Reason: no GPU runner.", out)
+
+    def test_waive_command_needs_a_reason_and_a_known_check(self):
+        self.assertEqual(run("waive", KEY, str(self.be), "mutation", "--reason", "  ", "--dir", str(self.scratch))[0], 2)
+        self.assertEqual(run("waive", KEY, str(self.be), "nope", "--reason", "x", "--dir", str(self.scratch))[0], 2)
 
 
 class Record(Base):
@@ -772,7 +747,7 @@ class Record(Base):
         _, out, _ = self.next()
         self.assertIn("BLOCKED be mutation: failed at", out)
         self.assertIn("8 site(s) are untested. Add tests and commit them, then run the mutation check again", out)
-        self.assertIn("or a user waiver: flow_approval.py new ARPP-1 waive-mutation", out)
+        self.assertIn("or a user waiver: flow.py waive ARPP-1", out)
 
     def test_hand_written_pass_with_untested_sites_is_invalid(self):
         be = self.make_repo("be", {"app.py": "x = 1\n"})
@@ -851,29 +826,6 @@ class Usage(Base):
         after = sorted(str(p) for p in self.root.rglob("*") if ".git" not in p.parts)
         self.assertEqual(before, after)
 
-    def test_says_when_waivers_are_not_set_up(self):
-        be = self.make_repo("be", {"app.py": "x = 1\n"})
-        self.trust_file(exists=False)
-        _, out, _ = self.next()
-        self.assertEqual(out.splitlines()[-1], flow.NO_WAIVERS)
-        self.assertEqual(
-            flow.NO_WAIVERS,
-            "Waivers are not set up on this machine. See tools/flow-approval.md. "
-            "Blocked gates cannot be waived until then.",
-        )
-        self.assertIn(flow.NO_WAIVERS, self.status()[1])
-        self.record_all(be)
-        code, out, _ = self.next()
-        self.assertEqual(code, 0, out)
-        self.assertNotIn(flow.NO_WAIVERS, out)
-
-    def test_quiet_about_waivers_when_set_up(self):
-        self.make_repo("be", {"app.py": "x = 1\n"})
-        self.trust_file(exists=True)
-        code, out, _ = self.next()
-        self.assertEqual(code, 1)
-        self.assertNotIn(flow.NO_WAIVERS, out)
-
     def test_root_option(self):
         be = self.make_repo("be", {"app.py": "x = 1\n"})
         self.record_all(be)
@@ -894,6 +846,43 @@ class Usage(Base):
         )
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertEqual(result.stdout.splitlines()[0], f"{KEY}: ready for inspection.")
+
+
+class GatesOffByDefault(Base):
+    GATES_ON = False
+
+    def test_without_a_request_only_the_baseline_is_needed(self):
+        path = self.make_repo("be", {"app.py": "def add(a, b):\n    return a - b\n"})
+        code, out, err = self.next()
+        self.assertEqual(code, 1)
+        self.assertIn("baseline", out)
+        self.assertNotIn("BLOCKED be crap", out)
+        self.assertNotIn("BLOCKED be mutation", out)
+        self.assertEqual(self.record(path, "baseline")[0], 0)
+        code, out, err = self.next()
+        self.assertEqual(code, 0, out + err)
+        code, out, err = self.status()
+        self.assertIn("crap", out)
+        self.assertIn("not requested", out)
+
+    def test_enable_turns_one_gate_on(self):
+        path = self.make_repo("be", {"app.py": "def add(a, b):\n    return a - b\n"})
+        self.assertEqual(self.record(path, "baseline")[0], 0)
+        code, out, err = run("enable", KEY, "mutation", "--reason", "run mutator on this one", "--dir", str(self.scratch))
+        self.assertEqual(code, 0, err)
+        code, out, err = self.next()
+        self.assertEqual(code, 1)
+        self.assertIn("BLOCKED be mutation", out)
+        self.assertNotIn("BLOCKED be crap", out)
+
+    def test_enable_needs_a_reason_and_a_known_gate(self):
+        self.assertEqual(run("enable", KEY, "mutation", "--reason", "ok", "--dir", str(self.scratch))[0], 2)
+        self.assertEqual(run("enable", KEY, "baseline", "--reason", "the prompt asked for it", "--dir", str(self.scratch))[0], 2)
+
+    def test_a_broken_request_file_keeps_the_gates_off(self):
+        flow.gates_file(self.scratch, KEY).parent.mkdir(parents=True, exist_ok=True)
+        flow.gates_file(self.scratch, KEY).write_text("{not json")
+        self.assertEqual(flow.requested_gates(self.scratch, KEY), set())
 
 
 if __name__ == "__main__":

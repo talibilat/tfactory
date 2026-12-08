@@ -113,7 +113,7 @@ queue_wait() { # name label blocker-function
   me="$(python3 -c 'import time; print(time.time_ns())' 2>/dev/null || echo "$(date +%s)000000000")-$$"
   QTICKET="$QUEUE_DIR/$name/$me"; printf '%s\n' "$label" > "$QTICKET"
   while true; do
-    head=$(queue_live "$name" | head -1)
+    head=$(queue_live "$name" | sed -n 1p)
     if [ "$head" = "$me" ]; then
       if why=$("$blocker"); then return 0; fi
       # First in line but blocked: free memory by removing lanes nobody has used for STALE_HOURS.

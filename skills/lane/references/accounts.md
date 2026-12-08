@@ -1,6 +1,6 @@
 # Test accounts in every lane
 
-`lane up` seeds each lane's own database with the repo's `prisma/seed-e2e.ts`. These are public fixture passwords from the uok-be repo, not secrets. Every lane has the same accounts but its own data, so a change in lane 2 never shows up in lane 3.
+`lane up` seeds each lane's own database with the repo's `prisma/seed-e2e.ts`. These are public fixture passwords from the uok-be repo, not secrets. Every lane has the same accounts but its own data.
 
 | Role | Email | Password | 2FA |
 |---|---|---|---|

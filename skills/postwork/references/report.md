@@ -31,7 +31,7 @@ Common swaps:
 
 Draw diagrams with Mermaid. Use 3 to 6 boxes with everyday labels. Show what happens in the product, not how the code is laid out. If the chat can't show Mermaid, use plain text arrows.
 
-Every report has a picture of the main problem, or of the right behaviour if nothing is wrong. Example:
+Every report has a picture of the main problem, or of the right behaviour if nothing is wrong:
 
 ```mermaid
 flowchart LR
@@ -45,7 +45,7 @@ Add one more picture for each blocking bug that two sentences can't explain.
 
 | Part | What goes in it | Example |
 |---|---|---|
-| 1. Decision | The score as `NN/100` first, then the gate, the verdict, and one plain reason. The score is always out of 100. Do not score out of 10, out of 5, or as a percent on its own. Explain if the gate and the score seem to disagree. | "83/100. FAIL. Good work, but one save route skips the check." |
+| 1. Decision | The score as `NN/100` first, then the gate, the verdict, and one plain reason. Always score out of 100, never out of 10 or 5 or as a bare percent. Explain if the gate and the score seem to disagree. | "83/100. FAIL. Good work, but one save route skips the check." |
 | 2. Reviewed | One line on what you compared, whether tests ran, and how many slices you hunted. | "The ticket branch against dev, 6 files, 2 slices. Tests run, all passing." |
 | 3. Problems table | Columns: **# \| Problem \| Example \| Fix \| Proof**. Start each Problem with the rating and "Blocks merge" or "Doesn't block". Proof is "Ran it" or "Traced it". Most important first. | See the example table. |
 | 4. Main picture | The main problem or the right behaviour. | The picture above |
@@ -55,7 +55,7 @@ Add one more picture for each blocking bug that two sentences can't explain.
 | 8. Other checks | Every changed file and don't-touch item, flagging anything unexpected. Say if no safety or bug problems turned up after the hunt. What a person still has to check. | "All 6 files expected. The ID checker is untouched." |
 | 9. Optional and older problems | At most 3 optional improvements, suspects you couldn't prove that a person should look at, and problems that were there before. None of them changes the score. Leave out if empty. | |
 | 10. Evidence for developers | Numbered files, lines, ticket lines, the comparison, the past fix commits used, the attack or proof test for each finding, and test output. | "1. `processor.ts:2517`, backup save route. Proof test output: ..." |
-| 11. Fix plan | End with the numbered plan from step 10 in the skill. Link each action to a proven finding and name the change, location and verification. If nothing needs fixing, say so and list remaining checks. | "1. Fix finding 1 in the results route. Check ownership before returning results. Test that a different user receives 403." |
+| 11. Fix plan | The numbered plan from step 10 of the skill. If nothing needs fixing, say so and list remaining checks. | "1. Fix finding 1 in the results route. Check ownership before returning results. Test that a different user receives 403." |
 
 Example problems table:
 

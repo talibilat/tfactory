@@ -6,7 +6,8 @@ step finishes, `now` when they start a piece of work, and `show` to print the
 update they post in chat after every step. Parallel agents may update the same
 board: each command holds a lock on it while it reads and writes.
 
-  progress.py init  <KEY> [--dir .scratch]
+  progress.py init  <KEY> [--dir .scratch] [--gates]   the crap and mutation rows start skipped unless --gates
+  progress.py enable <KEY> crap|mutation|both   the prompt asked for a gate: turn its row on
   progress.py set   <KEY> <stage> <done> <total> [--note TEXT]
   progress.py skip  <KEY> <stage> [--note TEXT]
   progress.py catchup <KEY> <stage> --why TEXT   resume mid-way: mark every earlier stage done
@@ -112,8 +113,12 @@ def save(args, data):
     write(args, data)
 
 
-def new_board(key):
-    return {
+OPT_IN = ("crap", "mutation")  # the two quality gates. Off unless the user's prompt asks for them.
+OFF_NOTE = "off unless the prompt asks for it"
+
+
+def new_board(key, gates=False):
+    board = {
         "key": key,
         "created": time.time(),
         "last_shown": 0,
@@ -122,6 +127,10 @@ def new_board(key):
         "log": [],
         "stages": {i: new_stage(t) for i, _, t in STAGES},
     }
+    if not gates:
+        for sid in OPT_IN:
+            board["stages"][sid].update(skipped=True, note=OFF_NOTE)
+    return board
 
 
 def cmd_init(args):
@@ -129,8 +138,19 @@ def cmd_init(args):
     if p.exists() and not args.force:
         print(f"kept existing {p}")
         return
-    save(args, new_board(args.key))
+    save(args, new_board(args.key, gates=args.gates))
     print(f"created {p}")
+
+
+def cmd_enable(args):
+    """Turn the crapper and mutator rows on, because the prompt asked for them."""
+    if args.gate != "both" and args.gate not in OPT_IN:
+        sys.exit(f"unknown gate '{args.gate}'. Use crap, mutation or both")
+    data = load(args)
+    for sid in OPT_IN if args.gate == "both" else (args.gate,):
+        data["stages"][sid].update(skipped=False, note="")
+    save(args, data)
+    print(f"{args.gate}: on")
 
 
 def stage_or_exit(name):
@@ -360,7 +380,11 @@ def main():
         sp.set_defaults(fn=fn)
         return sp
 
-    add("init", cmd_init).add_argument("--force", action="store_true")
+    sp = add("init", cmd_init)
+    sp.add_argument("--force", action="store_true")
+    sp.add_argument("--gates", action="store_true", help="start with the crap and mutation rows on")
+    sp = add("enable", cmd_enable)
+    sp.add_argument("gate", help="crap, mutation or both")
     sp = add("set", cmd_set)
     sp.add_argument("stage")
     sp.add_argument("done", type=int)

@@ -34,8 +34,6 @@ Kind is one of four:
 | `judgement` | The search found nothing and the decision is small, so you made it | Where the search looked, and the reason |
 | `user decision` | The search found nothing and the decision is big, so the user made it | The user's exact words |
 
-Builders, reviewers and `inspect` all get this file's path.
-
 `~/.agents/tools/grounded.py check` reads this table and the Jira grilling table (`.scratch/<KEY>-reviews/grill.md`) and fails on a requirement with no source or quote, a build choice with no `file:line`, a judgement with no search list or reason, a user decision with no words from the user, a grill answer with no quote, and a requirement that the grilling could not find in Jira.
 
 ## Find the requirement documents
@@ -53,7 +51,7 @@ Follow the links from the ticket until you reach the source. Stop at 3 hops from
 - Order the versions by date and version number. The newest approved one wins. Say which one you used and its date.
 - A later ticket, comment or change request can override a document. Record the override and where it came from.
 - When two sources disagree and nothing says which is newer, that is a conflict. Take it down the ladder in "Decisions and blockers". A small conflict is settled by your judgement and flagged in the PR and the Jira comment. A conflict that changes what gets built is big: it goes under Blockers in the plan and to the user, and in QA it is the verdict "Needs a decision".
-- Never invent a requirement. Every requirement in a plan, build or review must trace to Jira (ticket, parent chain, Confluence page or attachment) with the source named. A gap is a blocker for the ladder, and what you decide is logged as a `judgement`, never written as a requirement.
+- Never invent a requirement. Each one traces to a named Jira source (ticket, parent chain, Confluence page or attachment). A gap you settle is logged as a `judgement`, never written as a requirement.
 
 ## Keep project knowledge
 

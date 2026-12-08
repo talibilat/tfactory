@@ -12,7 +12,9 @@ says so, and then the skip is written down in SKIPPED-BY-USER.txt.
 Layout, under <dir>/<KEY>-evidence/:
   before/   screenshots and logs taken while the bug happens (never overwritten)
   after/    the same steps, same file names, after the fix
-  compare/  one side-by-side image per step, plus compare.md
+  compare/  one side-by-side image per step, kept apart by result: changed/ and unchanged/
+            (and pending/ while the after shot is missing), plus index.md (Changed first,
+            then Unchanged, as expected) and compare.md
 
 Every shot must prove something. Through pair.py, each gate also fails a shot whose
 'looking at' line (its purpose) is generic or repeats another step's, whose file name is
@@ -21,6 +23,10 @@ set (before/ or after/, byte for byte or with no change pair.py can see), or tha
 to no step. Each gate prints a table of its set: step, file, purpose and what changed
 since the previous shot. Only a reason recorded with `pair.py item <KEY> N
 --allow-duplicate|--allow-generic|--allow-name "<why>"` lets a shot through.
+
+A step whose screen must stay the same says so with `pair.py item <KEY> N --expect no-change
+--why-no-change "<why>"`. The after gate then passes an identical before and after shot for
+that step and prints NO CHANGE (expected). It fails the step if the screen did change.
 
 A shot under 600x300 or 5,000 bytes fails as too small to be a real screenshot. A
 deliberate crop or zoom passes when its step's 'looking at' line says it is a crop or
@@ -89,6 +95,13 @@ def skipped_by_user(args):
 
 def images_in(folder):
     return sorted(p for p in folder.glob("*") if p.suffix.lower() in IMAGE_EXT) if folder.is_dir() else []
+
+
+def compare_images(args):
+    """The comparison pictures in the order a reviewer reads them: changed/, then unchanged/, then
+    any flat compare/ pictures from an older run. pending/ (a left half with no after shot yet) is not published."""
+    base = evidence_dir(args) / "compare"
+    return [p for name in ("changed", "unchanged", None) for p in images_in(base / name if name else base)]
 
 
 def logs_in(folder):
@@ -238,7 +251,10 @@ def gate_after(args):
             continue
         if not check_image(twin, report, args.key, items.get(twin.stem)):
             continue
-        if digest(shot) == digest(twin) and shot.name not in allowed:
+        step = items.get(twin.stem)
+        if digest(shot) == digest(twin) and load_pair().expectation(step) == "no-change":
+            report.ok(f"after/{shot.name} (NO CHANGE, expected: {load_pair().no_change_reason(step)})")
+        elif digest(shot) == digest(twin) and shot.name not in allowed:
             report.fail(f"after/{shot.name} is identical to the before image, so it proves nothing. Check the fix is running, or pass --allow-identical {shot.name}")
         else:
             report.ok(f"after/{shot.name}")
@@ -252,10 +268,14 @@ def gate_after(args):
 
 def show_shots(args, stage):
     """Prints the table of one set's shots, so a reviewer sees at once which shots change nothing."""
-    lines = load_pair().shot_table(pair_args(args, stage), stage)
+    pair = load_pair()
+    lines = pair.shot_table(pair_args(args, stage), stage)
     if lines:
         print()
         print("\n".join(lines))
+    if stage == "after" and pair.manifest_path(pair_args(args, stage)).exists():
+        print()
+        print("\n".join(pair.group_lines(pair_args(args, stage), pair.load(pair_args(args, stage)))))
 
 
 _pair = None
@@ -298,7 +318,7 @@ def load_jira():
 def attach(args):
     report = Report()
     root_dir = evidence_dir(args)
-    uploads = [(p, p.name) for p in images_in(root_dir / "compare")]
+    uploads = [(p, p.name) for p in compare_images(args)]  # changed first, then unchanged
     for stage in ("before", "after"):
         uploads += [(p, f"{stage}-{p.name}") for p in logs_in(root_dir / stage)]
     if not uploads:
@@ -322,7 +342,7 @@ def verify(args):
     if skipped_by_user(args):
         print("Proof was skipped at the user's request:", (evidence_dir(args) / "SKIPPED-BY-USER.txt").read_text().strip())
         return 0
-    names = sorted(p.name for p in images_in(evidence_dir(args) / "compare"))
+    names = [p.name for p in compare_images(args)]
     if not names:
         report.fail("compare/ has no images. Run: proof.py compare " + args.key)
         return report.finish("publish check")

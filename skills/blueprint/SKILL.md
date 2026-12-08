@@ -1,6 +1,6 @@
 ---
 name: blueprint
-description: The shared planning steps of the pipeline, used by the three tracks fix-bug, build-feature and qa-return. Finds and claims the task, makes the worktrees, researches with sub-agents and writes a checked plan. Typed alone, it picks the track and runs that track's skill. Use when the user types blueprint, asks to pick, grab or plan a ticket, or wants a plan for the problem discussed above. "just blueprint" stops after the plan.
+description: Shared planning steps for the fix-bug, build-feature and qa-return tracks: claim the task, make worktrees, research with sub-agents, write a checked plan. Typed alone, it picks the track and runs it. Use when the user types blueprint, asks to pick, grab or plan a ticket, or wants a plan for the problem discussed above. "just blueprint" stops after the plan.
 ---
 
 Never assume a requirement. Check Jira for the latest requirements before acting. When something is unclear or blocks the work, follow "Decisions and blockers" in `~/.agents/skills/blueprint/references/conventions.md`: search the code and Jira first, decide small things yourself, and bring only big decisions to the user, as a two-line issue with an impact score.
@@ -21,9 +21,9 @@ Three tracks each have a skill that calls the steps below in order, and adds its
 
 **A bug is never planned before it has been reproduced.** If it will not reproduce, the work stops at step 5 with a short report of why and how to get unblocked.
 
-First read `~/.agents/skills/blueprint/references/conventions.md`. It holds the pipeline order, Jira ids, repos, naming, the progress board, evidence folders, agent rules and the ask-first list. The user's message outranks everything here (see "Your message comes first" in that file). If you are not Claude Code inside T3, swap the tools as its "Using these skills from another agent" table says.
+First read `~/.agents/skills/blueprint/references/conventions.md`. The user's message outranks everything here (see "Your message comes first" in that file). If you are not Claude Code inside T3, swap the tools as its "Using these skills from another agent" table says.
 
-This skill joins the ticket's run, as "One run per ticket" in the conventions file says. It finds what is already verified, does its part, then carries on. After every step, update the board and post it. Rename the chat only when the stage changes, as "Chat titles" says. Start every agent brief with the preamble in `references/agent-brief.md`.
+This skill joins the ticket's run, as "One run per ticket" in the conventions file says: it finds what is already verified, does its part, then carries on. After every step, update the `blueprint` row and post the board (see "Progress board"). Rename the chat only when the stage changes, as "Chat titles" says. Start every agent brief with the preamble in `references/agent-brief.md`.
 
 ## To-do list
 
@@ -33,7 +33,7 @@ Before the first step, make a temporary to-do list from this skill's steps:
 python3 -I ~/.agents/tools/todo.py new blueprint --key <KEY> --from ~/.agents/skills/blueprint/SKILL.md
 ```
 
-Leave out `--key` when the task has no key. Tick each item when its Done condition is met, with evidence: `todo.py tick blueprint --key <KEY> N --note "<proof>"`. Mark a stuck item with `todo.py block`, and add a later step with `todo.py add`. Show the list with every update. The list deletes itself when the last item is ticked. See "To-do lists" in the conventions file.
+Leave out `--key` when the task has no key. Tick each item when its Done condition is met, with evidence: `todo.py tick blueprint --key <KEY> N --note "<proof>"`. Mark a stuck item with `todo.py block`, and add a later step with `todo.py add`. Show the list with every update. See "To-do lists" in the conventions file.
 
 ## 1. Find the task
 
@@ -60,7 +60,7 @@ A Jira ticket means Jira mode. Anything else means standalone mode from the conv
 
 "just blueprint", "only blueprint" or "plan only" means stop after step 9, a finished narrower request. Any other call carries on into `ship` without asking.
 
-Start the progress board with `progress.py init <KEY>`. It keeps a board that already exists. At the end of every step, update the `blueprint` row and post the board (Progress board section of the conventions file).
+Start the progress board with `progress.py init <KEY>`. It keeps a board that already exists.
 
 Done when you can state the task in 2 lines and name its mode.
 
@@ -82,7 +82,7 @@ Done when Jira shows me as assignee and In Progress, and the chat carries the ke
 2. Note what proof the ticket itself carries. If the ticket or its comments hold UI screenshots, the before and after proof must be UI screenshots of the same screen.
 3. Trace the ticket to its requirement documents as `references/requirements.md` says, and read and update the project knowledge file.
 
-**The rule for every decision.** What the product must do comes from what is written in Jira: the ticket, its parent chain, the epic, related tickets, linked pages and attachments. Those words are the single authority. A gap is a blocker: take it down the ladder in "Decisions and blockers" in the conventions file. Search first, settle a small gap yourself and log it as a `judgement`, and take a big one to the user. How the code is built is your choice, backed by evidence from the code.
+**The rule for every decision.** What the product must do comes only from what is written in Jira: the ticket, its parent chain, the epic, related tickets, linked pages and attachments. A gap is a blocker: take it down the ladder in "Decisions and blockers" in the conventions file (search first, log a small gap as a `judgement`, take a big one to the user). How the code is built is your choice, backed by evidence from the code.
 
 Done when the ticket file exists and every requirement you know of has a named source.
 
@@ -120,7 +120,7 @@ Done when the track's before step is done, or the track stopped the work with it
 
 ## 6. Research with sub-agents
 
-This is the most important step. Start every track below at once, one read-only sub-agent per track (Agents section of the conventions file). Each agent gets a short brief that starts with the agent-brief preamble (role: senior research analyst), with paths, writes its findings to `.scratch/<KEY>-research/<track>.md`, cites a source for every claim (ticket key, author and date, or `file:line`), and replies in 30 lines or fewer. End the turn while they run.
+Start every track below at once, one read-only sub-agent per track (Agents section of the conventions file). Each agent gets a short brief that starts with the agent-brief preamble (role: senior research analyst), with paths, writes its findings to `.scratch/<KEY>-research/<track>.md`, cites a source for every claim (ticket key, author and date, or `file:line`), and replies in 30 lines or fewer. End the turn while they run.
 
 | Track | It reads | It answers |
 |---|---|---|
@@ -136,6 +136,8 @@ Add the extra tracks the track skill names (`design` and `slices` for a feature,
 Done when every question the ticket and the chat raise has an answer with a source, or is written down as a gap.
 
 ## 7. Write the plan and the decision log
+
+For UI or visual design work, first read and follow `~/.agents/design-stack.md`. The selected original design skills and reference library are mandatory. Carry the relevant design reference, component and token choices, img2threejs applicability, polish plan, and browser or device verification into this task's plan. Keep the upstream skills separate and preserve existing product requirements.
 
 0. Make the plan's first section the Task folder and worktrees table (see the template). It lists every worktree that exists and every one still to add.
 1. Write `.scratch/<KEY>-decisions.md` using the layout in `references/plan-template.md`. Every decision gets one row and one backing, as the four kinds in `references/requirements.md` say: a Jira quote for a requirement, code evidence for a build choice, the search list and reason for a `judgement`, the user's words for a `user decision`. A decision with no backing is not made. It goes down the ladder in "Decisions and blockers" in the conventions file.
@@ -180,7 +182,7 @@ Done when the plan check has no open plan problem, `grounded.py check` prints `g
 
 Post in chat, in this order:
 
-1. **What I understood.** Run the `plain-talk` skill in brief mode on the task, the root cause and the plan, and post its answer first. About 150 words: what is wrong, why it happens, how it will be fixed. For a feature: what is asked, and how it will be built. The template says how.
+1. **What I understood.** Run the `plain-talk` skill in brief mode on the task, the root cause and the plan, and post its answer first, in the form "What I understood" in `references/plan-template.md` gives (about 150 words). For a feature, say what is asked and how it will be built.
 2. Blockers and open questions, or "No blockers".
 3. The before proof: the screenshots from `before/`, each with a one-line caption.
 4. The plan, trimmed to what a person needs: problem, approach, subparts, baseline, risks. Keep it to a short table or list.
@@ -199,7 +201,7 @@ Then hand off:
 - Never offer or take a ticket assigned to someone else.
 - Never write a requirement that has no Jira source. A gap you settled is a `judgement` row, never a requirement.
 - Never write the plan before the research agents have returned.
-- Never keep a decision that is not grounded. A requirement rests on a Jira quote. A build choice rests on a `file:line` or a research file. A `judgement` rests on the search list and a reason, and a `user decision` on the user's words. Anything else is changed or becomes a Blocker.
+- Never keep a decision that has no backing (step 7). Change it or make it a Blocker.
 - Never research, decide or plan a bug that has not reproduced. Stop and report why instead.
 - Never skip the before proof. It is skipped only when the user says "skip proof" in the call (see Proof in the conventions file).
 - Never create a worktree or a branch outside `<root>/worktrees/<KEY>/`, or by any way other than `worktree.sh add`.

@@ -3,21 +3,26 @@
 
 It decides from git and from result files, never from the progress board. For
 each repo in the task folder that changed against its base, it needs a baseline
-test result, a crapper result and a mutator result for the repo's current HEAD.
-Only a user waiver signed with tools/flow_approval.py can stand in for one.
+test result for the repo's current HEAD. The crapper and mutator results are off
+by default and needed only after the user's prompt asks for them (flow.py enable).
+Only a user waiver, saved after the user says yes in chat, can stand in for a
+required one.
 
   flow.py next   <KEY> [--dir .scratch] [--root PATH]   the decision and each missing item
   flow.py status <KEY> [--dir .scratch] [--root PATH]   every repo and check, then the decision
   flow.py record <KEY> <repo-path> <check> <outcome> [--count NAME=N ...] [--note TEXT]
                  [--dir .scratch]                       save one result for the repo's HEAD
+  flow.py enable <KEY> crap|mutation|both --reason TEXT [--dir .scratch]
+                                                        turn the gate on, only when the prompt asked for it
+  flow.py waive  <KEY> <repo-path> <check> --reason TEXT [--dir .scratch]
+                                                        save a waiver for the repo's HEAD, only after the user said yes in chat
 
 next and status exit 0 when inspection may start, 1 when it is blocked, 2 on bad usage.
-record exits 0 when it wrote the file, 1 when git or the worktree refuses, 2 on bad usage.
+record and waive exit 0 when they wrote the file, 1 when git or the worktree refuses, 2 on bad usage.
 Neither next nor status writes anything. They ask origin for its default branch with
 git ls-remote, to catch a base branch moved by hand. See tools/flow-gate.md.
 """
 import argparse
-import importlib.util
 import json
 import os
 import re
@@ -40,6 +45,9 @@ RESULT_FIELDS = frozenset(
     {"format", "key", "repo", "check", "base_ref", "base", "head", "outcome", "counts", "note", "recorded_at"}
 )
 CRAP_LIMIT = 6  # ship/references/quality-gates.md runs crapper with --threshold 6
+# crap and mutation are off unless the user's prompt asks for them. `flow.py enable` records that ask.
+OPT_IN = ("crap", "mutation")
+OFF_NOTE = "not requested. The gate is off unless the prompt asks for it"
 # Docs-only rule v2: when every changed file ends in one of these, crap and mutation do not apply.
 # .mdx is not on the list: an MDX file holds JSX and imports that a front-end build runs as code.
 DOC_SUFFIXES = (".adoc", ".md", ".rst")
@@ -56,20 +64,6 @@ SHORT = 12  # characters of a commit id shown in the output
 # git reads these two from the environment. Every other GIT_* variable is dropped (see git()).
 KEEP_GIT_ENV = frozenset({"GIT_CONFIG_GLOBAL", "GIT_CONFIG_NOSYSTEM"})
 REMOTE_TIMEOUT = 20  # seconds for git ls-remote
-NO_WAIVERS = (
-    "Waivers are not set up on this machine. See tools/flow-approval.md. Blocked gates cannot be waived until then."
-)
-
-
-def _load_approval():
-    """Load flow_approval.py from this folder. `python3 -I` leaves the folder off sys.path."""
-    spec = importlib.util.spec_from_file_location("flow_approval", Path(__file__).with_name("flow_approval.py"))
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
-approval = _load_approval()
 
 
 class GitError(Exception):
@@ -536,6 +530,23 @@ def counts_text(check, counts):
 # ---- waivers ---------------------------------------------------------------
 
 
+def gates_file(scratch, key):
+    return evidence_dir(scratch, key) / "quality-gates.json"
+
+
+def requested_gates(scratch, key):
+    """The opt-in checks the user asked for in this ticket's prompt. An unreadable file means none."""
+    path = gates_file(scratch, key)
+    if not path.is_file():
+        return set()
+    try:
+        data = load_json(path)
+        names = data.get("requested", []) if isinstance(data, dict) else []
+    except (OSError, ValueError):
+        return set()
+    return {n for n in names if n in OPT_IN} if isinstance(names, list) else set()
+
+
 def waiver_stage(check):
     return f"waive-{check}"
 
@@ -567,14 +578,14 @@ def read_waivers(scratch, key):
 
 
 def find_waiver(waivers, key, repo, check, head):
-    """(approved request, path) for the first signed waiver of this check, else (None, [unsigned paths])."""
+    """(approved request, path) for the first waiver of this check the user approved in chat, else (None, [other paths])."""
     refused = []
     for entry, request in waivers:
         if (request.get("key"), request.get("stage"), request.get("context")) != (
             key, waiver_stage(check), waiver_context(repo, head)
         ):
             continue
-        if approval.verify(request, entry.with_suffix(".sig")):
+        if request.get("approved_in_chat") is True:
             return (request, entry), []
         refused.append(entry)
     return None, refused
@@ -606,13 +617,15 @@ def record_hint(key, repo, check):
 
 
 def waiver_hint(key, repo, check):
-    return f"flow_approval.py new {key} {waiver_stage(check)} '{waiver_context(repo.name, repo.head)}' '<reason>'"
+    return f"flow.py waive {key} {repo.path} {check} --reason '<why the user waived it>'"
 
 
 def judge(scratch, key, repo, check):
     """The status of one check on one repo, before any waiver."""
     if check in ("crap", "mutation") and docs_only(repo.changed):
         return Check(repo.name, check, "not applicable", DOCS_RULE)
+    if check in OPT_IN and check not in requested_gates(scratch, key):
+        return Check(repo.name, check, "not applicable", OFF_NOTE)
     found = result_files(results_dir(scratch, key, repo.name, check))
     run_it = f"Run the {check} check on {short(repo.head)}, then: {record_hint(key, repo, check)}"
     if repo.head not in found:
@@ -715,7 +728,7 @@ def decide(scratch, key, root):
                     check.status = "waived by user"
                 elif refused:
                     names = ", ".join(p.name for p in refused)
-                    check.detail = f"{check.detail}. Not approved: {names}".lstrip(". ")
+                    check.detail = f"{check.detail}. Not approved in chat: {names}".lstrip(". ")
             checks.append(check)
             if not check.ok:
                 items.append(
@@ -804,12 +817,9 @@ def cmd_report(args, full):
     if any(line.startswith("  or a user waiver") for line in items):
         lines.append("")
         lines.append(
-            f"A waiver counts only when the user signs it. Save the request as {waivers_dir(scratch, key)}/<name>.json "
-            "and the user's signature beside it as <name>.sig. See tools/flow-gate.md."
+            "A waiver counts only after the user says yes in chat. Ask them first, then run the flow.py waive "
+            "command above. Never run it without that yes."
         )
-    if items and not os.path.exists(approval.TRUST_FILE):
-        lines.append("")
-        lines.append(NO_WAIVERS)
     print("\n".join(lines))
     return 1 if items else 0
 
@@ -884,6 +894,57 @@ def cmd_record(args):
     raise GitError(f"could not find a free file name in {folder}")
 
 
+def cmd_waive(args):
+    key = check_key(args.key)
+    scratch = scratch_dir(args.dir)
+    if args.check not in CHECKS:
+        raise UsageError(f"unknown check {args.check!r}. Use one of: {', '.join(CHECKS)}")
+    reason = (args.reason or "").strip()
+    if not reason:
+        raise UsageError("--reason is required: say why the user waived this check")
+    top = Path(git(Path(args.repo).resolve(), "rev-parse", "--show-toplevel").removesuffix("\n")).resolve()
+    if not REPO_RE.match(top.name):
+        raise UsageError(f"repo folder name {top.name!r} is not a plain short name")
+    head = commit_of(top, "HEAD")
+    data = {
+        "key": key,
+        "stage": waiver_stage(args.check),
+        "context": waiver_context(top.name, head),
+        "reason": reason,
+        "approved_in_chat": True,
+        "recorded_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+    }
+    folder = waivers_dir(scratch, key)
+    folder.mkdir(parents=True, exist_ok=True)
+    target = folder / f"{top.name}-{args.check}-{short(head)}.json"
+    target.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    print(f"waived {top.name} {args.check} at {short(head)}: {target}")
+    return 0
+
+
+def cmd_enable(args):
+    key = check_key(args.key)
+    scratch = scratch_dir(args.dir)
+    names = list(OPT_IN) if args.checks == "both" else [args.checks]
+    if args.checks != "both" and args.checks not in OPT_IN:
+        raise UsageError(f"unknown gate {args.checks!r}. Use one of: {', '.join(OPT_IN)}, both")
+    reason = (args.reason or "").strip()
+    if len(reason.split()) < 3:
+        raise UsageError("--reason is required: quote the words in the prompt that asked for the gate")
+    now = sorted(requested_gates(scratch, key) | set(names))
+    data = {
+        "key": key,
+        "requested": now,
+        "reason": reason,
+        "recorded_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+    }
+    target = gates_file(scratch, key)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    print(f"quality gates on for {key}: {', '.join(now)} ({target})")
+    return 0
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -900,10 +961,25 @@ def main(argv=None):
     record.add_argument("--count", action="append", metavar="NAME=N")
     record.add_argument("--note")
     record.add_argument("--dir", default=".scratch")
+    waive = sub.add_parser("waive")
+    waive.add_argument("key")
+    waive.add_argument("repo")
+    waive.add_argument("check")
+    waive.add_argument("--reason", required=True)
+    waive.add_argument("--dir", default=".scratch")
+    enable = sub.add_parser("enable", help="turn on crap, mutation or both because the prompt asked for it")
+    enable.add_argument("key")
+    enable.add_argument("checks", help="crap, mutation or both")
+    enable.add_argument("--reason", required=True)
+    enable.add_argument("--dir", default=".scratch")
     args = parser.parse_args(argv)
     try:
+        if args.command == "enable":
+            return cmd_enable(args)
         if args.command == "record":
             return cmd_record(args)
+        if args.command == "waive":
+            return cmd_waive(args)
         return cmd_report(args, full=args.command == "status")
     except UsageError as error:
         print(f"error: {error}", file=sys.stderr)

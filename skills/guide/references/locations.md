@@ -5,7 +5,7 @@ Checked on macOS on 6 November 2026 against Claude Code 2.1.318, the Codex app's
 | Folder | Loaded by | How we know | Invoke name |
 |---|---|---|---|
 | `~/.claude/skills/<name>/` | Claude Code, personal | The Claude Code binary names `~/.claude/skills/<name>/SKILL.md` as the personal skill path | `<name>` |
-| `~/.claude/skills/synced/<id>/<name>/` | Claude Code, skills synced from claude.ai | `manifest.json` in that folder; the `anthropic-skills:` prefix is hard-coded in the binary | `anthropic-skills:<name>` |
+| `~/.claude/skills/synced/<id>/<name>/` | Claude Code, skills synced from claude.ai | `manifest.json` in that folder; the binary hard-codes the `anthropic-skills:` prefix | `anthropic-skills:<name>` |
 | `<installPath>/skills/<name>/` for each plugin in `~/.claude/plugins/installed_plugins.json` that is `true` in `~/.claude/settings.json` `enabledPlugins` | Claude Code plugins | Those two files | `<plugin.json name>:<name>`, e.g. `pstack:setup-pstack` |
 | `~/.codex/skills/<name>/` (or `$CODEX_HOME/skills`) | Codex, personal | Codex binary text: "`$CODEX_HOME/skills` (defaults to `~/.codex/skills`)" | `<name>` |
 | `~/.codex/skills/.system/<name>/` | Codex, built-in | Codex binary text about `skills/.system` | `<name>` |
@@ -21,7 +21,7 @@ Claude Code's built-in skills (`code-review`, `simplify`, `loop`, `schedule`, `i
 
 ## Skipped on purpose
 
-These hold SKILL.md files but no agent loads them directly: the skills source repo (its skills reach agents through symlinks), `~/.claude/skills/.trash`, `.staging` folders, marketplace clones under `~/.claude/plugins/marketplaces`, `~/.cursor/plugins/marketplaces` and `~/.codex/.tmp`, `node_modules`, and git worktree copies of repos.
+No agent loads these directly: the skills source repo (its skills reach agents through symlinks), `~/.claude/skills/.trash`, `.staging` folders, marketplace clones under `~/.claude/plugins/marketplaces`, `~/.cursor/plugins/marketplaces` and `~/.codex/.tmp`, `node_modules`, and git worktree copies of repos.
 
 ## Not yet verified
 

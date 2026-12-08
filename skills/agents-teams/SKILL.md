@@ -1,6 +1,6 @@
 ---
 name: agents-teams
-description: How to run Claude Code agent teams, from code.claude.com/docs/en/agent-teams. A lead session with teammates who share a task list and message each other. Enabling, display modes, models, plan approval, hooks and limits. Use when workers must discuss or challenge each other, or the user asks for a team or teammates.
+description: How to run Claude Code agent teams, where a lead session works with teammates who share a task list and message each other. Use when workers must discuss or challenge each other, or the user asks for a team or teammates.
 ---
 
 # agents-teams
@@ -14,14 +14,7 @@ An agent team is one lead session that starts teammates, assigns tasks and merge
 - Debugging with competing theories, each teammate trying to disprove the others.
 - Work across front end, back end and tests, one owner each.
 
-Use a single session or subagents for work that must happen in order, edits to the same file, many dependencies, or routine tasks. Each teammate is a separate Claude, so cost grows with team size.
-
-| | Subagents | Agent team |
-|---|---|---|
-| Talks to | The caller only | Each other, directly |
-| Coordination | The main agent runs everything | Shared task list plus messages |
-| Best for | Focused jobs where only the result matters | Work that needs discussion |
-| Cost | Lower | Higher |
+Use a single session or subagents for work that must happen in order, edits to the same file, many dependencies, or routine tasks. A subagent reports only to its caller, while teammates talk to each other. Each teammate is a separate Claude, so cost grows with team size.
 
 ## Turn it on
 
@@ -29,18 +22,17 @@ Use a single session or subagents for work that must happen in order, edits to t
 { "env": { "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1" } }
 ```
 
-Watch out: while it is on, any named subagent starts as a teammate, so teams can form unasked. Setting the value to `"0"` turns that off at once. Teammates never start in `claude -p` or Agent SDK sessions.
+While it is on, any named subagent starts as a teammate, so teams can form unasked. Setting the value to `"0"` turns that off at once. Teammates never start in `claude -p` or Agent SDK sessions.
 
 ## Running a team
 
 - Describe the team in words: "Spawn three teammates to review PR #142: one on security, one on performance, one on test coverage."
 - Name each teammate in the request so later prompts can refer to it.
 - Give each teammate the context in its spawn prompt. Teammates load CLAUDE.md, MCP servers and skills, but not the lead's chat.
-- Reuse a role: "Spawn a teammate using the security-reviewer agent type". The agent file's `tools` and `model` apply; its `skills` do not.
-- Plan first for risky work: put the lead in plan mode, then spawn the teammate. It plans, then builds once the plan is approved.
+- Reuse a role: "Spawn a teammate using the security-reviewer agent type". The agent file's `tools` and `model` apply, but its `skills` do not.
+- Plan first for risky work. Put the lead in plan mode, then spawn the teammate. It plans, then builds once the plan is approved.
 - Shut one down by name: "Ask the researcher teammate to shut down".
-
-Model order: the model named in the spawn prompt, then the agent file's `model`, then `CLAUDE_CODE_SUBAGENT_MODEL`, then the lead's model.
+- Model order: see "Setting an agent's model" in `agents-models`.
 
 ## Display
 
@@ -49,16 +41,16 @@ Model order: the model named in the spawn prompt, then the agent file's `model`,
 
 ## Quality gates
 
-Hooks that exit with code 2 send feedback and block: `TeammateIdle` keeps a teammate working, `TaskCreated` stops a task being made, `TaskCompleted` stops a task being closed.
+Hooks that exit with code 2 send feedback and block. `TeammateIdle` keeps a teammate working, `TaskCreated` stops a task being made, and `TaskCompleted` stops a task being closed.
 
 ## Sizing
 
-Start with 3 to 5 teammates and 5 to 6 tasks each. End each task in one clear deliverable, such as a function, a test file or a review. Split files so no two teammates edit the same one; teams don't isolate teammates in worktrees.
+Start with 3 to 5 teammates and 5 to 6 tasks each. End each task in one clear deliverable, such as a function, a test file or a review. Split files so no two teammates edit the same one. Teams don't isolate teammates in worktrees.
 
 ## Limits
 
 - `/resume` and `/rewind` don't bring back in-process teammates. Ask the lead to spawn new ones.
-- Task status can lag and block dependent tasks; check and nudge.
+- Task status can lag and block dependent tasks, so check and nudge.
 - One team per session, no nested teams, and the lead can't change.
 - Teammates start in the lead's permission mode, and their permission prompts appear in the lead. Pre-approve common commands to cut prompts.
 - If the lead starts doing the work itself, say: "Wait for your teammates to complete their tasks before proceeding".

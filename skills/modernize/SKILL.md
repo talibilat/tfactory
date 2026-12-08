@@ -3,23 +3,23 @@ name: modernize
 description: Brings an old pull request up to date and decides whether it should still exist. Rebases it onto the current default branch, checks what changed around it and what the ticket now says, and recommends MODERNIZE, REWORK or CLOSE. Use when the user says "modernize" or asks to rebase or revive an old PR.
 ---
 
-Never assume a requirement. Check Jira for the latest requirements before acting. When something is unclear or blocks the work, follow "Decisions and blockers" in `~/.agents/skills/blueprint/references/conventions.md`: search the code and Jira first, decide small things yourself, and bring only big decisions to the user, as a two-line issue with an impact score.
+Never assume a requirement. Check Jira for the latest requirements before acting. When something is unclear or blocks the work, follow "Decisions and blockers" in `~/.agents/skills/blueprint/references/conventions.md`.
 
 # modernize
 
-A clean rebase proves only that git is satisfied. First ask whether the product still needs this PR.
+A clean rebase does not show the PR is still wanted. First ask whether the product still needs it.
 
 Input: a PR link or number. You may rebase and update the PR's own branch. Never merge, close, change the base branch or widen the scope.
 
 ## To-do list
 
-Before the first step, make a temporary to-do list from this skill's steps:
+Before the first step, make the to-do list ("To-do lists" in the conventions file):
 
 ```
 python3 -I ~/.agents/tools/todo.py new modernize --key <KEY> --from ~/.agents/skills/modernize/SKILL.md
 ```
 
-Leave out `--key` when the task has no key. Tick each item when its Done condition is met, with evidence: `todo.py tick modernize --key <KEY> N --note "<proof>"`. Mark a stuck item with `todo.py block`. Add a step you find later with `todo.py add`. Show the list with every update. The list deletes itself when the last item is ticked. See "To-do lists" in the conventions file.
+Leave out `--key` when the task has no key. Tick each item when its Done condition is met, with evidence: `todo.py tick modernize --key <KEY> N --note "<proof>"`. Show the list with every update.
 
 ## 1. Understand what the PR was for
 

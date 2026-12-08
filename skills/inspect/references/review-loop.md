@@ -15,7 +15,7 @@ The four code reviewers, the score, the QA validation child and the fix rounds. 
 
 Start the round's reviewers together with `delegate_task`, role `review`, at the same time as the live run. Round 1 runs all four. Later rounds run only the reviewers that still have open findings. When those pass, run one last pass with all four.
 
-Target: Cursor `auto-smart` on `cost` first. On a Cursor error or limit, run that reviewer again on Sonnet medium. See the conventions file.
+Target: Cursor `auto-smart` on `cost` first. On a Cursor error or limit, run that reviewer again on Sonnet medium (see "Agents" in the conventions file).
 
 Brief for every reviewer, with paths and no pasted text. It starts with the agent-brief preamble from `~/.agents/skills/blueprint/references/agent-brief.md` (role: senior staff reviewer):
 
@@ -59,7 +59,7 @@ Then: `Combined score: <n>/100`, the postwork score and gate on one line, and `L
 
 ## Edge cases that Jira does not cover
 
-Take each case down the ladder in "Decisions and blockers" in the conventions file first. A case the search answers follows that answer. A small case (cheap to undo, no change to what the ticket asks for) you decide yourself, log as a `judgement` in `<KEY>-decisions.md` and name in the stop summary. Only the big cases go to the user, as below.
+Take each case down the ladder in "Decisions and blockers" in the conventions file first. A case the search answers follows that answer. A small case you decide yourself, log as a `judgement` in `<KEY>-decisions.md` and name in the stop summary. Only the big cases go to the user, as below.
 
 1. Show one table in chat, worst first, in plain words:
 
@@ -67,10 +67,10 @@ Take each case down the ladder in "Decisions and blockers" in the conventions fi
    |---|---|---|---|---|---|
 
    Give a real example for each, with the ticket key: "For ARPP-123, a teacher saves a course with no chapters and the page shows a blank error."
-2. Ask the user for an opinion with one card per case, or one card with a list when there are more than four. Options: "Handle it in this PR (Recommended)" when the failure is likely or serious, "Add a note to the same ticket and ship without it", "Ignore, with the reason". Put your recommendation first, with one sentence of why. Never create a new ticket. A follow-up goes as a comment on the same ticket.
+2. Ask the user with one card per case, or one card with a list when there are more than four. Options: "Handle it in this PR (Recommended)" when the failure is likely or serious, "Add a note to the same ticket and ship without it", "Ignore, with the reason". Put your recommendation first, with one sentence of why. Never create a new ticket. A follow-up goes as a comment on the same ticket.
 3. Wait for the answer. Meanwhile finish every check that does not depend on it.
 4. Write each decision, with the user's words, into `<KEY>-decisions.md`. "Handle it" goes into the phase 2 plan with a checklist line and a test. "Note on the ticket" goes into the Jira comment and the PR body. "Ignore" is recorded and not raised again for this ticket.
-5. A case the user already decided in an earlier round is not asked again.
+5. Do not ask again about a case the user decided in an earlier round.
 
 The gate in `inspect` does not pass while a big edge case is waiting for an answer.
 
@@ -94,7 +94,7 @@ Handle the verdict:
 
 - **Done, or Done with notes.** The QA validation passes. Notes and Low-only items go to the Follow-ups list. Add a `QA validation` row to the table with the verdict as its gate.
 - **Stays open / back to dev.** Check each failing item yourself, like any finding. An AC marked Fail counts as High. A Partial AC counts as Medium. A drafted bug counts by its priority: Highest 25, High 10, Medium 5, Low 2. Verified items go into the phase 2 plan. This is a failed round. After the fix, `ship` runs its steps 2 and 3 again, then `inspect` runs the live run, the code reviewers that had findings, and the QA validation again.
-- **Needs a decision.** Stop the part that depends on it. Ask the user in the format on rung 3 of "Decisions and blockers" in the conventions file, even in autopilot. It reaches QA, the BA or the lead developer only on rung 4.
+- **Needs a decision.** Stop the part that depends on it. Ask the user in the format on rung 3 of "Decisions and blockers" in the conventions file, even in autopilot. QA, the BA or the lead developer are reached only on rung 4.
 
 Bug drafts for problems outside this ticket go to the Follow-ups list and the final message. Never file them in Jira from the loop. Offer to file them, and file only after the user confirms.
 
@@ -105,7 +105,7 @@ Show a short plan in chat before touching code:
 | Finding | Fix | Files | Owner subpart |
 |---|---|---|---|
 
-`ship` starts a fresh builder per independent group of findings (Sonnet medium). The brief is the agent-brief preamble, then the finding rows and the worktree path. Then it runs its steps 2 and 3 again (re-check the bug, baseline and scope), commits the fixes as `<KEY>: <what changed>`, and calls `inspect` for the next round, which starts with a fresh live run on the new commit.
+`ship` starts a fresh builder per independent group of findings (Sonnet medium), briefed with the agent-brief preamble, the finding rows and the worktree path. Then it runs its steps 2 and 3 again, commits the fixes as `<KEY>: <what changed>`, and calls `inspect` for the next round, which starts with a fresh live run on the new commit.
 
 ## Round limits
 

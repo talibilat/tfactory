@@ -1,17 +1,17 @@
 ---
 name: fix-bug
-description: The bug track of the pipeline. Takes a bug ticket, or a bug described in the chat, from reproduce to a merged PR. Replays the bug live, writes a failing test, finds the root cause, plans with blueprint, builds with ship, and proves the fix with before and after pictures. Use when the user types fix-bug, or asks to fix a bug, an error or a broken behavior.
+description: The bug track. Takes a bug ticket, or a bug described in the chat, from reproduce to a merged PR, with before and after proof. Use when the user types fix-bug, or asks to fix a bug, an error or a broken behavior.
 ---
 
-Never assume a requirement. Check Jira for the latest requirements before acting. When something is unclear or blocks the work, follow "Decisions and blockers" in `~/.agents/skills/blueprint/references/conventions.md`: search the code and Jira first, decide small things yourself, and bring only big decisions to the user, as a two-line issue with an impact score.
+Never assume a requirement. Check Jira for the latest requirements before acting. When something is unclear or blocks the work, follow "Decisions and blockers" in `~/.agents/skills/blueprint/references/conventions.md`.
 
-Do only what this skill says, in its order, and never step outside the system (see System rules in the conventions file).
+Follow "System rules (strict)" in that file. Do only what this skill says, in its order.
 
 # fix-bug
 
 The track for a bug: something that worked, or should work, and does not. **A bug is never planned before it has been reproduced.**
 
-First read `~/.agents/skills/blueprint/references/conventions.md`. The user's message outranks everything here (see "Your message comes first" in that file). This track joins the ticket's run, as "One run per ticket" in that file says. Called again, it resumes from what is already verified instead of starting over. Words the user adds to the call: `plan only` or `just blueprint` stops after step 4, `build only` stops after the build and its quality gates (each a finished narrower request, not a waiver), `agents N` or `no agents` sets the agent plan, `model <name>` sets the agents' model, `skip proof` waives the proof (only the user can say it).
+First read `~/.agents/skills/blueprint/references/conventions.md`. The user's message outranks everything here ("Your message comes first"). This track joins the ticket's run ("One run per ticket"). Called again, it resumes from what is already verified. Words the user adds to the call: `plan only` or `just blueprint` stops after step 4, `build only` stops after the build and its quality gates (each a finished narrower request, not a waiver), `agents N` or `no agents` sets the agent plan, `model <name>` sets the agents' model, `skip proof` waives the proof (only the user can say it).
 
 ## To-do list
 
@@ -19,20 +19,18 @@ First read `~/.agents/skills/blueprint/references/conventions.md`. The user's me
 python3 -I ~/.agents/tools/todo.py new fix-bug --key <KEY> --from ~/.agents/skills/fix-bug/SKILL.md
 ```
 
-Leave out `--key` when the task has no key. Tick each item when its Done condition is met, with evidence. See "To-do lists" in the conventions file.
+Leave out `--key` when the task has no key. Tick each item when its Done condition is met, with evidence ("To-do lists" in the conventions file).
 
 ## 1. Set the agent plan
 
-Run this full plan without asking, as "Agents" in the conventions file says. Say it in one line with the counts filled in:
+Run this full plan without asking ("Agents" in the conventions file). Say it in one line with the counts filled in:
 
 - **Research:** one read-only sub-agent per track in blueprint step 6, all at once. Collection tracks (`history`, `code-<repo>`, `tests-data`) on Haiku 5.5, Jira tracks on Sonnet 5.5, all at medium effort.
-- **Cause unclear after reproduce:** 3 to 5 sub-agents, one theory each, each told to disprove the others' theories. When agent teams are on (`CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1`), use an agent team for this instead, as `agents-teams` says.
+- **Cause unclear after reproduce:** 3 to 5 sub-agents, one theory each, each told to disprove the others' theories. When agent teams are on (`CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1`), use an agent team for this instead (`agents-teams`).
 - **Build:** one Sonnet builder per subpart, each in its own slice worktree (ship step 1).
 - **Check:** the four `inspect` reviewers and the live run, at once.
 
 Start every agent brief with the preamble in `~/.agents/skills/blueprint/references/agent-brief.md`, with the role filled in.
-
-`agents N` or `no agents` in the call sets a smaller plan.
 
 Done when the plan is stated in one line.
 
@@ -100,4 +98,4 @@ Done when the PR is merged, or the user stopped the work.
 - Never research, decide or plan a bug that has not reproduced.
 - Never fix a symptom when the root cause is known. The plan names the cause and fixes it there.
 - Never skip the before proof. Only the user can waive it, by saying "skip proof".
-- Never use Docker or a lane without the memory rules in the conventions file. Wait in the `lane up` queue, run lint, tests and builds through `lane heavy -- <command>`, and close every lane the moment testing ends.
+- Never break the memory rules ("Live environment" in the conventions file): wait in the `lane up` queue, run lint, tests and builds through `lane heavy -- <command>`, and close every lane the moment testing ends.

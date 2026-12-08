@@ -1,19 +1,17 @@
 ---
 name: ship
-description: Builds a planned task with parallel sub-agents, each in its own slice worktree, calls inspect and loops on fixes until both are satisfied, captures the after proof with lane, opens the PR and updates Jira with before and after screenshots, then watches the PR until it is merged. Use when the user types ship, when blueprint hands off, or to build and ship a ticket or request. Plans first with blueprint when no plan exists.
+description: Builds a planned task with parallel sub-agents, loops with inspect on fixes, captures the after proof with lane, opens the PR and updates Jira with before and after screenshots, then watches the PR until it is merged. Use when the user types ship, when blueprint hands off, or to build and ship a ticket or request. Plans first with blueprint when no plan exists.
 ---
 
-Never assume a requirement. Check Jira for the latest requirements before acting. When something is unclear or blocks the work, follow "Decisions and blockers" in `~/.agents/skills/blueprint/references/conventions.md`: search the code and Jira first, decide small things yourself, and bring only big decisions to the user, as a two-line issue with an impact score.
-
-Be strict and vigilant. Do only what this skill says, in its order, and never step outside the system (see System rules in the conventions file).
+Never assume a requirement. Check Jira for the latest requirements before acting. When something is unclear or blocks the work, follow "Decisions and blockers" in `~/.agents/skills/blueprint/references/conventions.md` (the conventions file). Follow its "System rules (strict)": do only what this skill says, in its order.
 
 # ship
 
 Turn a plan into a merged-quality PR. Work only inside the task's worktree. The user's message outranks everything here (see "Your message comes first" in the conventions file).
 
-First read `~/.agents/skills/blueprint/references/conventions.md`. Read `references/quality-gates.md` before step 3, `~/.agents/skills/inspect/SKILL.md` before step 4, and `references/closeout.md` before step 6. If you are not Claude Code inside T3, read the "Using these skills from another agent" table and swap the tools as it says.
+First read the conventions file. Read `references/quality-gates.md` before step 3, `~/.agents/skills/inspect/SKILL.md` before step 4, and `references/closeout.md` before step 6. If you are not Claude Code inside T3, read the "Using these skills from another agent" table and swap the tools as it says.
 
-This skill joins the ticket's run, as "One run per ticket" in the conventions file says. It finds what is already verified, does its part, then carries on. Keep the user informed as the Progress board section says. Before each piece of work, record what you are fixing and why with `progress.py now`. After every step, update this skill's board row (`ship-build`, `crap`, `mutation`, `lane-after`, `ship-close`) and post the board with a few simple sentences: this part is fixed, this is why, now I am fixing that. Rename the chat only when the stage changes, as "Chat titles" says. Start every agent brief with the preamble in `~/.agents/skills/blueprint/references/agent-brief.md`.
+This skill joins the ticket's run, as "One run per ticket" says. Keep the board and the updates as "Progress board" and "Updates" say. After every step, update this skill's board rows (`ship-build`, `crap`, `mutation`, `lane-after`, `ship-close`). Rename the chat only when the stage changes, as "Chat titles" says. Start every agent brief with the preamble in `~/.agents/skills/blueprint/references/agent-brief.md`.
 
 ## To-do list
 
@@ -23,7 +21,7 @@ Before the first step, make a temporary to-do list from this skill's steps:
 python3 -I ~/.agents/tools/todo.py new ship --key <KEY> --from ~/.agents/skills/ship/SKILL.md
 ```
 
-Leave out `--key` when the task has no key. Tick each item when its Done condition is met, with evidence: `todo.py tick ship --key <KEY> N --note "<proof>"`. Mark a stuck item with `todo.py block`. Add a step you find later with `todo.py add`. Show the list with every update. The list deletes itself when the last item is ticked. See "To-do lists" in the conventions file.
+Leave out `--key` when the task has no key. Tick each item when its Done condition is met, with evidence: `todo.py tick ship --key <KEY> N --note "<proof>"`. Use `todo.py block` for a stuck item and `todo.py add` for a step you find later. Show the list with every update. See "To-do lists" in the conventions file.
 
 ## 0. Get ready
 
@@ -45,7 +43,9 @@ Done when the plan, the decision log, the before proof and the worktree are all 
 
 ## 1. Build
 
-Every builder works in its own slice worktree, so parallel edits never collide. The briefs also give each builder separate files, so the slices merge cleanly.
+For UI or design slices, read and follow `~/.agents/design-stack.md` and include it in each design builder's brief. Use the separate original skills at their required stages. Preserve the existing product system and requested minimal design and plain copy. This supplements the build, proof, and quality gates below.
+
+Every builder works in its own slice worktree and owns separate files, so parallel edits never collide and the slices merge cleanly.
 
 1. Read the plan's Subparts table. Order the subparts by dependency into batches. Subparts in one batch own separate files and run in parallel.
 2. For each subpart in the batch, make its slice worktree from the task worktree's current commit:
@@ -55,7 +55,7 @@ Every builder works in its own slice worktree, so parallel edits never collide. 
    ```
 
    It makes `<root>/worktrees/<KEY>/_<short>-<subpart-id>` on branch `<branch>--<subpart-id>` and links `node_modules` from the task worktree when it can. When it prints "install needed", run the install command from the conventions table in the slice before the builder starts. Env files are not copied, so a test that needs one runs in the task worktree after the merge. A subpart that spans repos gets one slice per repo.
-3. Start one builder per subpart, as the Agents section of the conventions file says. Each brief must stand on its own:
+3. Start one builder per subpart, as "Agents" in the conventions file says. Each brief must stand on its own:
    - first, the agent-brief preamble, with the role that fits the slice's code (senior backend, frontend or full-stack engineer)
    - the slice worktree path, the plan path and the decision log path
    - the subpart id, what it must do, the files it owns, and the test that must pass
@@ -70,7 +70,7 @@ Every builder works in its own slice worktree, so parallel edits never collide. 
    - Merge it back: `worktree.sh slice-done <root> <KEY> <short> <subpart-id>`. It merges the slice into the task branch and removes the slice worktree and branch. A merge conflict means two subparts touched the same lines. Nothing is merged, so fix the plan's file ownership, then merge again.
    - Tick "built" on the checklist lines that subpart covers.
 6. Run the batch's tests again in the task worktree, then start the next batch from the new commit.
-7. Check the overrun rule at every batch boundary. Replace a failed builder once, then ask.
+7. Check the overrun rule ("Time" in the conventions file) at every batch boundary. Replace a failed builder once, then ask.
 
 A single subpart or a fix of a few lines may skip the slice and be built in the task worktree by one builder.
 
@@ -92,18 +92,18 @@ Run the baseline commands again. Every command must do at least as well as the b
 - Any extra file needs a written reason in the plan or gets reverted.
 - Lockfiles, dependency files, CI config and anything on the do-not-touch list stay unchanged unless a subpart lists them.
 
-Then run the two quality gates in `references/quality-gates.md`, in order:
+The two quality gates, crapper and mutator, are off. Do not run them, and do not start a cleaner or a hardener, unless the user's prompt asks for them, for example "run the crapper", "run the mutator" or "with the quality gates". When the prompt asks, record the ask first: `python3 -I ~/.agents/tools/flow.py enable <KEY> <crap|mutation|both> --reason "<the user's words>" --dir .scratch` and `python3 -I ~/.agents/tools/progress.py enable <KEY> <crap|mutation|both>`. Never turn a gate on because the change looks risky. Say in the update that the gates were skipped by default, so the user can ask for them. When the prompt did not ask, go straight to the baseline check above and on to `inspect`. When it did, run the gates requested, in `references/quality-gates.md`, in order:
 
 1. Gate 1, `quality crapper --changed --base origin/<default branch> --threshold 6`. A failure starts a cleaner, then the gate runs again.
 2. Gate 2, `quality mutator --changed --base origin/<default branch>`, only after Gate 1 passes. A survivor starts a hardener (the `hardening` skill), then the gate runs again.
 
-After every crapper and mutator run in each changed repo, record it with `flow.py record` and the real counts from the tool output. Every fix commit makes the earlier results stale, so run the baseline and both gates again on the new commit. Each gate allows 3 fix rounds. Record the `crap` and `mutation` rows on the progress board and hand both lines to `inspect`. Skip a gate only when the user says so in the call, and write that in `<KEY>-reviews.md`. Inspection then still needs the user's signed waiver for that check: a request made with `python3 -I ~/.agents/tools/flow_approval.py new`, bound to the repo and the head commit, which expires within 1 hour (see "Waivers" in `references/quality-gates.md`).
+After every crapper and mutator run in each changed repo, record it with `flow.py record` and the real counts from the tool output. Every fix commit makes the earlier results stale, so run the baseline and both gates again on the new commit. Each gate allows 3 fix rounds. Record the `crap` and `mutation` rows on the progress board and hand both lines to `inspect`. A gate the prompt asked for and then dropped needs the user's word in the call, and a line in `<KEY>-reviews.md`. Inspection then still needs a waiver the user approved in chat: ask first, then run `python3 -I ~/.agents/tools/flow.py waive` (see "Waivers" in `references/quality-gates.md`). A new commit needs a new waiver.
 
-Done when the baseline is no worse, the scope check is clean, and `python3 -I ~/.agents/tools/flow.py status <KEY> --root <root>` shows, for each changed repo on the current commit, `baseline` passed, and `crap` and `mutation` each passed, not applicable (a docs-only repo) or waived by user. A gate shows `waived by user` only with the user's signed waiver, never `passed`.
+Done when the baseline is no worse, the scope check is clean, and `python3 -I ~/.agents/tools/flow.py status <KEY> --root <root>` shows, for each changed repo on the current commit, `baseline` passed, and `crap` and `mutation` each passed, not applicable (a docs-only repo, or a gate the prompt did not ask for) or waived by user. A gate shows `waived by user` only with the user's signed waiver, never `passed`.
 
 ## 4. inspect, and the loop
 
-First run the flow check, as "Flow check before inspection" in the conventions file says. Start `inspect` only when `python3 -I ~/.agents/tools/flow.py next <KEY> --root <root>` exits 0. A block stops the work and goes to the user. Only the user can approve a waiver. Run the check again before each new round.
+First run the flow check, as "Flow check before inspection" in the conventions file says: start `inspect` only when `python3 -I ~/.agents/tools/flow.py next <KEY> --root <root>` exits 0. A block stops the work and goes to the user. Run the check again before each new round.
 
 Then follow `~/.agents/skills/inspect/SKILL.md` in pipeline mode. It runs the four code reviewers, the live run and the QA validation, and returns a score, a verdict and the findings.
 
@@ -129,8 +129,8 @@ Done when all four conditions hold on one commit.
 
 Run this on the final commit, after the loop ends. The before half from `reproduce` is already on the left of each picture. Keep `before/` untouched.
 
-1. Sync every repo with dev (`~/.agents/tools/lane/sync-dev.sh <worktree> ...`). If a worktree moved, rebuild the lane and run the baseline again.
-2. Call the `proof` skill in `after` mode. It captures the same steps in the same place, with the same account, data and method, fills the right half, circles and numbers every change, writes what is being looked at and what was asked, and checks each step against the requirements. Pass it:
+1. Sync every repo with dev, as "Live environment" in the conventions file says. If a worktree moved, rebuild the lane and run the baseline again.
+2. Call the `proof` skill in `after` mode, passing it:
 
    > `proof after <KEY>. Same steps, same place, same account and data. Requirements: .scratch/<KEY>-plan.md checklist and .scratch/<KEY>-decisions.md. Fill the right half, circle and number every change, judge each step against what was asked, and reply COMPLETE or NOT COMPLETE with the items.`
 
@@ -144,7 +144,7 @@ Run this on the final commit, after the loop ends. The before half from `reprodu
    python3 -I ~/.agents/tools/proof.py gate after <KEY>
    ```
 
-6. Open every picture in `compare/` and look at it: the circles sit on the real changes, the labels are readable, and the left and right show the same screen. `python3 -I ~/.agents/tools/proof.py compare <KEY>` rebuilds them.
+6. Open every picture in `compare/changed/` and `compare/unchanged/` and look at it: the circles sit on the real changes, the labels are readable, and the left and right show the same screen. `python3 -I ~/.agents/tools/proof.py compare <KEY>` rebuilds them.
 
 The after shots `inspect` saved during its live run count, when they were taken on this same commit and cover every step. `proof` still builds and checks the pictures.
 
@@ -152,7 +152,7 @@ Done when `gate after` prints `after gate: PASS` and every picture has been look
 
 ## 6. Close out
 
-Read the close-out notes in the track skill's last step first. They add to `references/closeout.md` (a QA return opens a new PR from the same branch and tags nobody). Then follow `references/closeout.md`, which ends only when the PR is merged. In order: publish the proof, push, open the PR with the before and after table, comment in Jira with the same proof and attach the screenshots, hand the PR to `babysit` (fix CI, resolve every comment), move the ticket to Code Review and log work, then stay until it merges. Keep the task folder and its worktrees until every required PR is merged, because `babysit` fixes CI and answers comments in them. `babysit` archives the folder after the last merge. Keep Jira current at each milestone.
+Read the close-out notes in the track skill's last step first. They add to `references/closeout.md` (a QA return opens a new PR from the same branch and tags nobody). Then follow `references/closeout.md`, which ends only when the PR is merged: publish the proof, push and open the PR with the before and after table, comment in Jira and attach the screenshots, hand the PR to `babysit` (fix CI, resolve every comment), move the ticket to Code Review and log work, then stay until it merges.
 
 ## The annotated pair
 
@@ -166,7 +166,7 @@ No PR, no Jira comment, no Jira attachment and no ticket move until the before a
 2. `proof.py gate before` and `gate after` both print PASS. The gate fully decodes each image, rejects blank, tiny or corrupt files and files that are not PNG, JPEG or WebP.
 3. Open every image yourself (Read it) and check it shows the right screen, the bug on the before side, and the fixed behavior on the after side. A page that only shows a login, an error page, a blank screen or the wrong course is not proof. Retake it.
 4. After you upload to GitHub or Jira, download or open the uploaded image and check it renders. A broken image link or a corrupted upload counts as not published. Fix it, then re-check.
-5. If you cannot produce the screenshots (lane will not start, key invalid, blocked), stop and tell the user why. Do not open the PR or comment on Jira without them. Only the user can waive this, by saying "skip proof" in the call.
+5. If you cannot produce the screenshots (lane will not start, key invalid, blocked), stop and tell the user why. Do not open the PR or comment on Jira without them. Only the user can waive this, by saying "skip proof" in the call (see "Proof is mandatory" in the conventions file).
 
 ## Never
 
@@ -179,7 +179,6 @@ No PR, no Jira comment, no Jira attachment and no ticket move until the before a
 - Never archive, move or delete the task folder. `babysit` archives it after every required PR is merged.
 - Never run a full-repo mutation run inside this skill. Use `--changed`.
 - Never call the work done below 100, or without a live run PASS on the current commit.
-- Never open a PR or update Jira without the before and after comparison. Only the user can waive it, by saying "skip proof" in the call.
 - Never merge the PR yourself.
 - Never poll an agent. Watch PRs only the way `babysit` says.
 - Never end the chat's work before the PR is merged, unless the user stopped it.

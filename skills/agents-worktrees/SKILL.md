@@ -1,11 +1,11 @@
 ---
 name: agents-worktrees
-description: How to isolate parallel Claude Code sessions and subagents in git worktrees, from code.claude.com/docs/en/worktrees. The --worktree flag, EnterWorktree, .worktreeinclude, base branch, cleanup and isolation rules. Use when several agents or sessions edit the same repo, or the user asks for a worktree.
+description: How to isolate parallel Claude Code sessions and subagents in git worktrees: the --worktree flag, EnterWorktree, .worktreeinclude, base branch and cleanup. Use when several agents or sessions edit the same repo, or the user asks for a worktree.
 ---
 
 # agents-worktrees
 
-A git worktree is a separate folder with its own files and branch that shares the repo's history. One worktree per session or subagent stops parallel edits from colliding. Source: https://code.claude.com/docs/en/worktrees
+One worktree per session or subagent stops parallel edits from colliding. Source: https://code.claude.com/docs/en/worktrees
 
 ## Starting one
 
@@ -19,7 +19,7 @@ In a session, asking to "work in a worktree" makes Claude call `EnterWorktree`. 
 
 Setup:
 - Add `.claude/worktrees/` to `.gitignore`.
-- A worktree is a fresh checkout: install dependencies in it.
+- A worktree is a fresh checkout, so install dependencies in it.
 - List gitignored files to copy into every new worktree in `.worktreeinclude` (gitignore syntax), such as `.env`, `.env.local` or `config/secrets.json`.
 
 ## Subagents in worktrees
@@ -28,7 +28,7 @@ Ask Claude to "use worktrees for your agents", or add `isolation: worktree` to a
 
 ## Base branch
 
-`worktree.baseRef` in settings: `"fresh"` (default) branches from the remote default branch; `"head"` branches from the current local HEAD, carrying unpushed commits. Use `"head"` when subagents must work on in-progress changes. For a specific existing branch, use `git worktree add` by hand.
+`worktree.baseRef` in settings: `"fresh"` (default) branches from the remote default branch. `"head"` branches from the current local HEAD, carrying unpushed commits. Use `"head"` when subagents must work on in-progress changes. For a specific existing branch, use `git worktree add` by hand.
 
 ## Cleanup
 
@@ -45,7 +45,7 @@ While isolated, Claude Code blocks edits to the main checkout, commands run from
 
 ## Shared with the main checkout
 
-The `.git` folder, project-scope plugins, "don't ask again" approvals (saved to the main checkout's `.claude/settings.local.json`), and untracked `.claude/skills`, `.claude/agents` and `.claude/commands` when the worktree has none of its own. Hooks keep `${CLAUDE_PROJECT_DIR}` at the main checkout; read the hook input's `cwd` for the worktree path.
+The `.git` folder, project-scope plugins, "don't ask again" approvals (saved to the main checkout's `.claude/settings.local.json`), and untracked `.claude/skills`, `.claude/agents` and `.claude/commands` when the worktree has none of its own. Hooks keep `${CLAUDE_PROJECT_DIR}` at the main checkout. Read the hook input's `cwd` for the worktree path.
 
 ## By hand
 

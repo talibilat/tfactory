@@ -3,25 +3,25 @@ name: full-send
 description: Takes a ticket, a bug or a request all the way to a merged PR in one go, with nobody watching. Picks the track (fix-bug, build-feature or qa-return), then runs it through ship, inspect, lane and babysit, and stays on the PR until it is merged. Use when the user says "full send".
 ---
 
-Never assume a requirement. Check Jira for the latest requirements before acting. When something is unclear or blocks the work, follow "Decisions and blockers" in `~/.agents/skills/blueprint/references/conventions.md`: search the code and Jira first, decide small things yourself, and bring only big decisions to the user, as a two-line issue with an impact score.
+Never assume a requirement. Check Jira for the latest requirements before acting. When something is unclear or blocks the work, follow "Decisions and blockers" in `~/.agents/skills/blueprint/references/conventions.md`.
 
-Do only what this skill says, in its order, and never step outside the system (see System rules in the conventions file).
+Follow "System rules (strict)" in that file. Do only what this skill says, in its order.
 
 # full-send
 
-The user said "full send" because they are not watching this chat. You own the work from now until the PR is merged and Jira is up to date. Use it only when the user asked for it in clear words.
+The user said "full send" because they are not watching this chat. You own the work until the PR is merged and Jira is up to date. Use it only when the user asked for it in clear words.
 
 Read `~/.agents/skills/blueprint/references/conventions.md` first. Everything there applies.
 
 ## To-do list
 
-Before the first step, make a temporary to-do list from this skill's steps:
+Before the first step, make the to-do list ("To-do lists" in the conventions file):
 
 ```
 python3 -I ~/.agents/tools/todo.py new full-send --key <KEY> --from ~/.agents/skills/full-send/SKILL.md
 ```
 
-Leave out `--key` when the task has no key. Tick each item when its Done condition is met, with evidence: `todo.py tick full-send --key <KEY> N --note "<proof>"`. Mark a stuck item with `todo.py block`, and add a step you find later with `todo.py add`. Show the list with every update. The list deletes itself when the last item is ticked. See "To-do lists" in the conventions file.
+Leave out `--key` when the task has no key. Tick each item when its Done condition is met, with evidence: `todo.py tick full-send --key <KEY> N --note "<proof>"`. Show the list with every update.
 
 ## What "full send" allows
 
@@ -29,9 +29,9 @@ Leave out `--key` when the task has no key. Tick each item when its Done conditi
 - Every test method the proof needs: the browser, the user's computer and terminal, lanes, screenshots. This request replaces any "ask before testing" rule, for this task only. The memory rules still apply: wait in the `lane up` queue, run heavy jobs through `lane heavy`, and close every lane when testing ends.
 - Every item on the "Never ask" list in the conventions file.
 
-It does not allow the items on the "Ask first" list, a merge, a waiver of any check (the flow check before inspection included), or anything touching production. Only the user can approve a waiver, as "Flow check before inspection" in the conventions file says.
+It does not allow the items on the "Ask first" list, a merge, a waiver of any check (the flow check before inspection included), or anything touching production. Only the user can approve a waiver ("Flow check before inspection" in the conventions file).
 
-`full-send` joins the ticket's run, as "One run per ticket" in the conventions file says. On a ticket that already has a run, it resumes from what is already verified. The chat title follows "Chat titles" in the same file.
+`full-send` joins the ticket's run ("One run per ticket"). On a ticket that already has a run, it resumes from what is already verified. The chat title follows "Chat titles".
 
 ## Steps
 
@@ -51,16 +51,16 @@ It does not allow the items on the "Ask first" list, a merge, a waiver of any ch
 
 ## Staying alive
 
-Ending the turn without a watcher or a running sub-agent stops the work, because nobody will prompt you again. While sub-agents run, end the turn and let their completion wake you. While the PR is open, wait with `watch_pull_request`, as `babysit` says. The chat stays open until step 7 is done.
+Ending the turn without a watcher or a running sub-agent stops the work, because nobody will prompt you again. While sub-agents run, end the turn and let their completion wake you. While the PR is open, wait with `watch_pull_request` (`babysit`). The chat stays open until step 7 is done.
 
-Updates follow the Progress board section of the conventions file: the table, what you just fixed and why, and what you are fixing now, in simple words. Jira follows the Jira updates section.
+Updates follow "Progress board" and "Updates" in the conventions file. Jira follows "Jira updates".
 
 ## When to ask
 
-A question in a normal message goes unseen. Use `AskUserQuestion`, so the chat shows it is waiting, and put all the context in the question. Ask only when you cannot continue alone:
+A question in a normal message goes unseen. Use `AskUserQuestion`, so the chat shows it is waiting, and put all the context in the question, in the "Decisions and blockers" format. Ask only when you cannot continue alone:
 
 - the bug will not reproduce or is already fixed (no plan is written, so `full-send` stops there with the short report of why and how to get unblocked), or the change cannot be proven
-- a requirement is missing or sources conflict, the search in "Decisions and blockers" in the conventions file found no answer, and the answer changes what gets built
+- a requirement is missing or sources conflict, the search in "Decisions and blockers" found no answer, and the answer changes what gets built
 - the next step is on the "Ask first" list
 - the review loop is stuck, or the PR cannot pass and you cannot fix why
 - the flow check before inspection blocks

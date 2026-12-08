@@ -11,13 +11,13 @@ Typed alone for a ticket, this skill joins the ticket's run, as "One run per tic
 
 For projects other than Aruva, follow [Compose lanes](references/compose.md). Start with `lane compose up <name>` from the worktree. Save proof where the calling skill expects it and run `lane compose down <name>` when done. The rest of this skill applies only to Aruva.
 
-A **lane** is one agent's private Aruva: its own database, Redis, Qdrant, Neo4j, backend, AI service and frontend, on its own ports. The heavy stateless services (document parser, content extractor, PII masking) are shared from the always-on base stack. Many agents can hold a lane at once without touching each other's data, ports or containers.
+A **lane** is one agent's private Aruva: its own database, Redis, Qdrant, Neo4j, backend, AI service and frontend, on its own ports. The heavy stateless services (document parser, content extractor, PII masking) are shared from the always-on base stack. Many agents can hold a lane at once.
 
 `lane shot` and the flows open real Google Chrome with a visible window. Set `HEADLESS=1` only when there is no other option, and write the reason on the `Method:` line of the repro file.
 
-Everything goes through one command, `lane`, in the shared tools folder. Below, `lane` means `~/.agents/tools/lane/lane`.
+Below, `lane` means the command `~/.agents/tools/lane/lane`.
 
-**Memory comes first.** This Mac has 48 GB of RAM, shared by Docker, T3 Code, Chrome and every agent's lint and test runs. Once Docker took 32 GB and every app froze. The rules in "Memory rules" below stop that. They are not optional, and `lane` enforces most of them.
+**Memory comes first.** Follow "Memory is shared" under "Live environment" in the conventions file and the "Memory rules" below. They are not optional, and `lane` enforces most of them.
 
 The pipeline uses a lane three times. Each use follows the steps below:
 
@@ -37,7 +37,7 @@ Before the first step, make a temporary to-do list from this skill's steps:
 python3 -I ~/.agents/tools/todo.py new lane --key <KEY> --from ~/.agents/skills/lane/SKILL.md
 ```
 
-Leave out `--key` when the task has no key. Tick each item when its Done condition is met, with evidence: `todo.py tick lane --key <KEY> N --note "<proof>"`. Mark a stuck item with `todo.py block`. Add a step you find later with `todo.py add`. Show the list with every update. The list deletes itself when the last item is ticked. See "To-do lists" in the conventions file.
+Leave out `--key` when the task has no key. Tick each item when its Done condition is met, with evidence: `todo.py tick lane --key <KEY> N --note "<proof>"`. Mark a stuck item with `todo.py block`. Add a step you find later with `todo.py add`. Show the list with every update.
 
 ## Steps
 
@@ -50,7 +50,7 @@ Leave out `--key` when the task has no key. Tick each item when its Done conditi
    lane up <TICKET-KEY> --be <uok-be worktree> --ai <uok-ai worktree> --fe <uok-fe worktree> --owner "<agent or chat name>"
    ```
 
-   It prints the lane number `N` and the URLs. Measured: about 1 minute with no builds; 14 minutes for a first backend plus frontend build; under 1 minute when Docker's build cache already holds those layers.
+   It prints the lane number `N` and the URLs. Measured: about 1 minute with no builds; 14 minutes for a first backend plus frontend build (before the build lock existed); under 1 minute when Docker's build cache already holds those layers.
 
    **The queue.** When Docker has under 4 GB free, the Mac has under 20% memory free, or all 3 lanes are taken, `lane up` joins a first-come queue. It prints your place and the reason every minute, removes lanes nobody has used for 2 hours, and starts when you are first and memory allows. Builds also run one at a time. Wait for it. Do not pass `--force`, do not start a second `lane up` for the same job, and do not stop another chat's lane. After 90 minutes it stops with an error: tell the user and stop. `lane queue` shows who is waiting.
 
@@ -69,9 +69,13 @@ Leave out `--key` when the task has no key. Tick each item when its Done conditi
    | API | `TOKEN=$(lane login N <email>)` then `curl -H "authorization: Bearer $TOKEN" <api url>/...` | Request, status and body saved as `.txt` |
    | Worker, data or logs | `lane logs N api`, `lane exec N exec -T postgres psql -U postgres -d uok -c '...'` | The output saved as `.txt` |
 
-   Flows: `foundation` (course, Course Foundation, upload, extraction, review, validate, approve, create the Smart Syllabus) is verified end to end. `generate` (upload a book asset to that syllabus, parse, Full AI Gen, publish) is verified up to the parse; generation needs a valid Gemini key, see troubleshooting.
+   Flows: `foundation` (course, Course Foundation, upload, extraction, review, validate, approve, create the Smart Syllabus) is verified end to end. `generate` (upload a book asset to that syllabus, parse, Full AI Gen, publish) is verified up to the parse. Generation needs a valid Gemini key, see troubleshooting.
 
-   A flow writes `steps.log` and numbered screenshots. Each screenshot has a `SHOT NN-<name>.png: <purpose>` line, which says what it shows and why it is here. Use that purpose as the step's "looking at" line with `pair.py item <KEY> N --looking-at "<purpose>"`. The repro file has no "looking at" column. `pair.py init` starts the line from the row's Action, and `item` replaces it. A `SAME NN-<name>.png not saved` line means the step changed nothing on screen, so the flow kept no new picture. If "nothing changes" is the bug, copy the earlier shot under the step's name and record why with `pair.py item <KEY> N --allow-duplicate "<why>"`. Copy into `before/` or `after/` only the shots a repro step needs, never the whole flow folder. Rename each copied shot to its repro step's number and the file name in the repro row. For example, the flow's `07-validate-blocked.png` becomes `03-validate-blocked.png` when it proves repro step 3. The gates fail a shot whose number is not its step's. A new flow step passes its purpose to `step(name, purpose, fn)`, and its shots go through `proofShots` in `browser.mjs`. A `FINDING` line is a real product result on that PDF (for example a blocking validation issue), not a tool failure: report it. The flow waives a blocking issue once and stops if validation still blocks, because rejecting candidates needs a person. Resume a run with `--course <id> --from <step>`.
+   A flow writes `steps.log` and numbered screenshots. Each screenshot has a `SHOT NN-<name>.png: <purpose>` line, which says what it shows and why it is here. Use that purpose as the step's "looking at" line with `pair.py item <KEY> N --looking-at "<purpose>"`. The repro file has no "looking at" column. `pair.py init` starts the line from the row's Action, and `item` replaces it. A `SAME NN-<name>.png not saved` line means the step changed nothing on screen, so the flow kept no new picture. If "nothing changes" is the bug, copy the earlier shot under the step's name and record why with `pair.py item <KEY> N --allow-duplicate "<why>"`.
+
+   Copy into `before/` or `after/` only the shots a repro step needs, never the whole flow folder. Rename each copied shot to its repro step's number and the file name in the repro row. For example, the flow's `07-validate-blocked.png` becomes `03-validate-blocked.png` when it proves repro step 3. The gates fail a shot whose number is not its step's.
+
+   A new flow step passes its purpose to `step(name, purpose, fn)`, and its shots go through `proofShots` in `browser.mjs`. A `FINDING` line is a real product result on that PDF (for example a blocking validation issue), not a tool failure: report it. The flow waives a blocking issue once and stops if validation still blocks, because rejecting candidates needs a person. Resume a run with `--course <id> --from <step>`.
 
    Accounts and seeded courses are in `references/accounts.md`. After you change code, or after `sync-dev.sh` moves a worktree, run `lane rebuild N be|ai|fe` and test again.
    Done when every step of the ticket's live test has a result and a proof file.
@@ -96,24 +100,24 @@ Leave out `--key` when the task has no key. Tick each item when its Done conditi
 
    Done when the three outputs show no lane or container of yours, and the user has seen the "Still running" line when there is one.
 
-   Close the lane without waiting to be asked when: the after proof is saved and the proof gate passes, the PR is opened (babysit never needs the lane, and a fix that needs a retest gets a fresh `lane up`), the ticket is blocked or snoozed, the chat ends, or a test run fails and you stop. Before you end your turn, run `lane ls` and confirm none of your lanes is left. Never close a lane another chat owns, even if it looks idle.
+   Close the lane without waiting to be asked when: the after proof is saved and the proof gate passes, the PR is opened (babysit never needs the lane, and a fix that needs a retest gets a fresh `lane up`), the ticket is blocked or snoozed, the chat ends, or a test run fails and you stop. Never close a lane another chat owns, even if it looks idle.
 
 ## Rules
 
-- Lanes are cheap to rebuild and expensive to leave running (8 containers each, about 1.9 GB while idle). An idle lane is a bug: close it.
+- A lane is cheap to rebuild and costs 8 containers and about 1.9 GB while idle. An idle lane is a bug: close it.
 - Work only in your own lane. Never run `docker compose` against the base stack (`qa-dev`) or another lane, and never edit the base stack's files.
-- Keep the lane while you test and give it back as soon as you finish. Commands that use a lane reset its stale timer. `lane sweep` (dry run) and `lane sweep --yes` remove lanes untouched for `STALE_HOURS`.
+- Commands that use a lane reset its stale timer. `lane sweep` (dry run) and `lane sweep --yes` remove lanes untouched for `STALE_HOURS`.
 - A lane's data starts from the e2e seed every time. Create what your test needs inside the lane.
 - The live test result is valid only for the commit you built. Rebuild and retest after every code change.
-- Lanes share some real outside services with dev: uploads land in the dev cloud storage bucket, AI calls use real model keys and cost money, and mail can really send. Use fixture accounts only and keep AI-heavy flows small (the small handbook PDFs).
+- Lanes share some real outside services with dev: uploads land in the dev cloud storage bucket, AI calls use real model keys, cost money and are rate limited, and mail can really send. Use fixture accounts only and keep AI-heavy flows small (the small handbook PDFs).
 
 ## Memory rules
 
 1. **One lane per agent, and only when the ticket needs a live run.** A change with no visible or API effect is proven by unit tests and needs no lane.
-2. **Wait in the queue.** Never use `--force`, never start two lanes for one job, never raise `MAX_LANES` or lower `MIN_FREE_MIB` to get past a wait.
-3. **Never run a heavy job beside a lane build, or beside another heavy job.** Run lint, type checks, test suites and builds on the Mac as `lane heavy -- <command>`. It queues them one at a time, waits until the Mac has 25% memory free and caps Node's memory at 3 GB. For example: `lane heavy --label ARPP-4268 -- npm run lint:ci`. Lint only the files you changed when the tool allows it. A whole-repo `eslint` run took 5.9 GB per process, twice at once, in the incident that started this.
+2. **Wait in the queue** (step 2). Never raise `MAX_LANES` or lower `MIN_FREE_MIB` to get past a wait.
+3. **Never run a heavy job beside a lane build, or beside another heavy job.** Run lint, type checks, test suites and builds on the Mac as `lane heavy -- <command>`. It queues them one at a time, waits until the Mac has 25% memory free and caps Node's memory at 3 GB. For example: `lane heavy --label ARPP-4268 -- npm run lint:ci`. Lint only the files you changed when the tool allows it.
 4. **The caps are the limit.** Every container in a lane has a memory cap (backend 2 GB, AI service 1.5 GB, frontend 1 GB, Neo4j 1 GB, Postgres and Qdrant 512 MB, Redis 128 MB). If a container is killed (`docker ps -a` shows exit code 137), do not raise the cap. Report it with the service name and what you were doing.
-5. **Close at once.** Close the lane the moment the last test result and proof file are saved. Then run `lane ls` and `lane queue` and confirm nothing of yours is left. This holds on success, failure, block and stop.
+5. **Close at once.** Close the lane the moment the last test result and proof file are saved, as step 5 says. Then run `lane ls` and `lane queue` and confirm nothing of yours is left.
 6. **Use fewer copies of the heavy services.** When you start a stack that is not a lane (a plain `docker compose up` for the main repos), set `DOC_PARSER_REPLICAS=1` and `CONTENT_EXTRACTOR_REPLICAS=1` first. The defaults are 6 and 4, and each doc-parser copy holds about 0.7 GB while idle.
 7. **Docker's size is the user's decision.** If `lane doctor` warns, tell the user. Never edit Docker Desktop's settings or restart Docker.
 
@@ -129,7 +133,7 @@ When the ticket attaches the book that shows the bug, download that book from Ji
 
 ## The annotated pair
 
-The `proof` skill builds the before and after pictures (see `proof` for the tool and prompts). `reproduce` calls it in `before` mode (left half only). `ship` and `inspect` call it in `after` mode.
+The `proof` skill builds the before and after pictures. `reproduce` calls it in `before` mode (left half only). `ship` and `inspect` call it in `after` mode.
 
 ## Proof gate, no exceptions
 

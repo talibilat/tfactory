@@ -55,7 +55,7 @@ Requirements used: <document, version and date, one line each>
 ## Known bugs and risks
 | # | Bug or risk | Where (file:line) | Ticket | Handled by |
 |---|---|---|---|---|
-<Ticket is the open ticket that covers it, or "draft" when step 9 will propose one.>
+<Ticket is the open ticket that covers it, or "draft" when step 10 will propose one.>
 
 ## Test plan
 <What must be tested and how: unit, API and live run, with the switch on and off.>

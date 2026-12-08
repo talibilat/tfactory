@@ -10,14 +10,16 @@ It decides from git and from result files. It never reads the progress board, so
 python3 -I ~/.agents/tools/flow.py next   <KEY> [--dir .scratch] [--root PATH]
 python3 -I ~/.agents/tools/flow.py status <KEY> [--dir .scratch] [--root PATH]
 python3 -I ~/.agents/tools/flow.py record <KEY> <repo-path> <check> <outcome> [--count NAME=N ...] [--note TEXT] [--dir .scratch]
+python3 -I ~/.agents/tools/flow.py waive  <KEY> <repo-path> <check> --reason TEXT [--dir .scratch]
 ```
 
-- `next` prints the decision on the first line, then one `BLOCKED` line per missing item. Each line names the repo, the check and the fix. An indented line under a check gives the `flow_approval.py new` command for a user waiver. After them come the lines that do not block:
+- `next` prints the decision on the first line, then one `BLOCKED` line per missing item. Each line names the repo, the check and the fix. An indented line under a check gives the `flow.py waive` command for a user waiver. After them come the lines that do not block:
   - `WAIVED` for each check the user waived.
   - `SKIPPED` for each repo with no changes, each folder in the task folder that is not checked, and each waiver file that cannot be read. Each line says why.
   - `WARNING` for each repo whose base branch could not be confirmed with origin.
-- When anything is blocked and `/etc/tstack/allowed_signers` does not exist, the last line is `Waivers are not set up on this machine. See tools/flow-approval.md. Blocked gates cannot be waived until then.`
+- `waive` saves a waiver for the repo's current commit. Run it only after the user says yes in chat.
 - `status` prints the same, plus every repo and every check with its counts.
+- `enable` records that the user's prompt asked for `crap`, `mutation` or `both`. Until then, those two checks show `not applicable` with the note "not requested", and only `baseline` is required. The request lives in `.scratch/<KEY>-evidence/quality-gates.json`.
 - `record` saves one result for the repo's current commit. The skill calls it right after crapper, mutator or the baseline tests finish.
 
 | Exit code | `next` and `status` | `record` |
@@ -159,34 +161,28 @@ python3 -I ~/.agents/tools/flow.py record ARPP-1234 <root>/worktrees/ARPP-1234/b
 
 ## Waivers
 
-Only the user can waive a check. A waiver is a `tools/flow_approval.py` request that the user signed. `next` accepts it only when `flow_approval.verify` returns `True` and the request names:
+Only the user can waive a check. The agent asks in chat, and runs `flow.py waive` only after the user says yes. `next` accepts a waiver file when it has `"approved_in_chat": true` and names:
 
-| Request field | Value |
+| Field | Value |
 |---|---|
 | `key` | The task key |
 | `stage` | `waive-<check>`, for example `waive-mutation` |
 | `context` | `repo=<repo> head=<full commit id>`, for example `repo=be head=37d1606e...` |
 
-The `BLOCKED` line for each item prints the exact `flow_approval.py new` command. Save its output as `<dir>/<KEY>-evidence/waivers/<name>.json`. The user signs the payload as `tools/flow-approval.md` describes. Save the signature beside the request as `<name>.sig`, with the same `<name>`.
-
-Waivers work only after the one-time setup in `tools/flow-approval.md` puts `/etc/tstack/allowed_signers` in place. Until then, `next` and `status` end any blocked report with a line that says waivers are not set up on this machine.
+The `BLOCKED` line for each item prints the exact `flow.py waive` command. It writes `<dir>/<KEY>-evidence/waivers/<repo>-<check>-<short commit>.json` with the reason you give it.
 
 A `.json` file in the waivers folder that cannot be read, such as broken or deeply nested JSON, is left out with a `SKIPPED waiver` line. It does not stop the other waivers from counting.
 
 These never count as a waiver:
 
-- a note such as `SKIPPED-BY-USER.txt`, a line in `<KEY>-reviews.md`, or any other file an agent can write
-- a request with no `.sig`, a bad signature, or a signature from a key not in `/etc/tstack/allowed_signers`
-- a signed request for another key, another check, another repo or another commit. A new commit needs a new waiver
-- an expired request
+- a note such as `SKIPPED-BY-USER.txt`, a line in `<KEY>-reviews.md`, or any other file with no `"approved_in_chat": true`
+- a waiver for another key, another check, another repo or another commit. A new commit needs a new waiver
 
-A waiver never covers uncommitted files or a git error, and it never turns into `passed`. The output shows `waived by user`, the original status, the reason the user signed and the request file. The first line says `ready for inspection with N waiver(s)`.
-
-`flow_approval.verify` rejects a request after its expiry time, which is at most one hour after it was made. So a waiver counts only while it is live. Run `next` inside that hour. After it, the check shows as blocked again and needs a fresh request.
+A waiver never covers uncommitted files or a git error, and it never turns into `passed`. The output shows `waived by user`, the original status, the reason and the waiver file. The first line says `ready for inspection with N waiver(s)`.
 
 ## What this does not protect against
 
-- Result files are written by the agent, so they are only as honest as the agent that wrote the counts. `flow.py` checks that the counts are complete, consistent and bound to the right commit and base. It does not rerun crapper, mutator or the tests. Only waivers are protected by a key the agent cannot read.
+- Result files are written by the agent, so they are only as honest as the agent that wrote the counts. `flow.py` checks that the counts are complete, consistent and bound to the right commit and base. It does not rerun crapper, mutator or the tests. Waivers rest on the agent running `flow.py waive` only after the user says yes in chat. Nothing in code stops an agent that skips that rule.
 - An agent that can edit `flow.py`, or skip calling it, can skip the check. The audit's second step moves enforcement into code the agent cannot change.
 - `flow.py` does not fetch. When origin has moved on, `next` asks for a fetch instead of guessing.
 - When origin cannot be reached, the base is not confirmed. The `WARNING` line says so, and a base branch moved by hand is not caught.
@@ -204,4 +200,4 @@ A waiver never covers uncommitted files or a git error, and it never turns into 
 python3 tools/tests/test_flow.py
 ```
 
-The tests build disposable git repos with a bare `origin` under a temporary folder, so `git ls-remote` needs no network. They set `GIT_CONFIG_GLOBAL` to `/dev/null`, so the user's git settings do not change the result. Waiver tests sign with real `ssh-keygen` keys and point `flow_approval` at a temporary trust file inside the test process only, the same way `tools/tests/test_flow_approval.py` does.
+The tests build disposable git repos with a bare `origin` under a temporary folder, so `git ls-remote` needs no network. They set `GIT_CONFIG_GLOBAL` to `/dev/null`, so the user's git settings do not change the result.

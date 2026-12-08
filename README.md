@@ -21,18 +21,24 @@ tfactory was called tstack before. The idea and the layout of this repo come fro
 | `blueprint` | "blueprint" | The shared planning steps the three tracks use: picks or takes a ticket, researches with many sub-agents, and writes a checked plan. Typed alone, it picks the track. |
 | `reproduce` | (automatic) | Replays a bug step by step, saves the before screenshots and logs, writes a failing test and names the cause. No plan is made until the bug reproduces. If it will not, it says briefly why and how to get unblocked. |
 | `proof` | "proof" | Builds one annotated before and after picture per step: before on the left, after on the right, every change circled and numbered, what was asked written on it. Says NOT COMPLETE when the fix does not match the requirements. |
-| `ship` | "ship" | Builds the plan with parallel sub-agents, each in its own slice worktree, runs the crapper and mutator quality gates, loops with `inspect` until it passes, opens the PR and updates Jira. |
+| `ship` | "ship" | Builds the plan with parallel sub-agents, each in its own slice worktree, loops with `inspect` (the crapper and mutator quality gates run only when you ask for them) until it passes, opens the PR and updates Jira. |
 | `inspect` | "inspect" | Four code reviewers, a live run and a senior QA check of every acceptance criterion. Scores out of 100. Reviewers also list edge cases, and any case Jira does not cover comes to you with a recommendation. |
 | `lane` | "lane" | A private running copy of the app per agent, for screenshots, API calls and logs. `lane compose` works for any Docker Compose project. Aruva has its own profile. |
-| `hardening` | "harden the tests" | Runs mutation testing on the change and adds tests for every change the suite misses. `ship` uses it for Gate 2. |
+| `hardening` | "harden the tests" | Runs mutation testing on the change and adds tests for every change the suite misses. `ship` uses it for Gate 2, which runs only when asked. |
 | `babysit` | "babysit" | Watches a PR through CI and review, fixes real findings, resolves every comment, stays until merged. |
 | `deep-spec` | "deep-spec PROJ-123" | Investigates before anyone builds, and writes no code itself. Checks the ticket's claims against the code, finds work already built or about to merge, reviews security and likely bugs, grills you and runs a council, then rewrites the spec. Posts to Jira only with your yes on the exact text. Then carries on into the build track, unless you add "spec only". |
 | `council` | "council" | Gets a review from Grok, Claude Opus and GPT at medium effort, and loops until they agree. |
 | `modernize` | "modernize" | Rebases an old PR and decides if it should still exist. |
 | `explain-jira` | "explain-jira" + Jira link | Explains the ticket, what each person is asking, and what to do next. |
 | `explain-pr` | "explain-pr" + PR link | Explains the PR, what each reviewer is asking, and what to do next. |
+| `code-review-sync` | "sync" or a PR link | Standalone, not part of the pipeline. Reviews other people's open uok-* PRs and posts a short emoji-graded GitHub review on each. Never changes code. |
 | `guide` | "guide" | Says how each skill works and, mid-chat, where the work stands and what to type next. |
 | `plain-talk` | "plain-talk" | Explains any ticket, bug or result in everyday words with real-life examples, no analogy unless asked. |
+| `awesome-design-md` | Required before design direction | Chooses a relevant reference from the 84 original design documents. |
+| `design-taste-frontend` | Required for website design | Plans and builds the page using the original Taste skill. |
+| `img2threejs` | Required for requested image-to-3D work | Builds and checks procedural Three.js assets. |
+| `impeccable-design-polish` | Required before completing a design build | Audits and polishes the existing result. |
+| `playwright-cli` | Required for web design verification | Checks the running result through the host's permitted browser tools. |
 | `unslop` | (automatic) | The writing style for every reply, plan, commit, PR and Jira comment. |
 | `agents-first` | (automatic, Claude only) | Runs at the start of every task. When the work splits, asks before spinning up several agents and picks the approach and the model for each. |
 | `agents-subagents` | "use subagents" | Helper Claudes inside one session: built-in types, agent files, models, limits. |
@@ -44,6 +50,16 @@ tfactory was called tstack before. The idea and the layout of this repo come fro
 | `agents-models` | "which model" | Which model and effort level fits each task and each agent. |
 | `postwork` | (automatic) | Reviewer: checks finished work against its ticket. |
 | `ticket-prework-review` | (automatic) | Reviewer: checks a ticket and plan before building starts. |
+
+## Mandatory design stack
+
+The [design skills](skills/README.md) contains the original img2threejs, Playwright CLI, Taste, and Impeccable design polish skills, plus the awesome-design-md reference library. The previous design collection has been removed.
+
+These sources are mandatory for design work under [the design policy](DESIGN-STACK.md). All five entries live directly under `skills/`, including a local entry for the reference library. The installer discovers them with the other tfactory skills and links them for Claude Code, Codex, and Cursor. It also adds the mandatory rule to their global instructions. Blueprint, ship, and inspect apply the stack during planning, building, and review. No combined skill replaces the originals.
+
+The policy keeps the user's minimal design and plain-copy preference. It requires relevant use of every source and evidence for any pending or inapplicable stage. img2threejs is used for requested 3D work; the library is consulted before visual direction; Impeccable polishes the result; Playwright verifies web behaviour through the host's permitted browser tools.
+
+The local checkout is named `tfactory`. Use `make install` on a new machine, or `python3 scripts/install.py --links-only` to repair links after moving it. `make check` includes original-file hash checks, skill links, and Playwright CLI availability.
 
 ## The whole flow, for any stack
 
@@ -61,10 +77,10 @@ flowchart TD
   QR --> PB
   PB --> B[ship: build<br>parallel builders, one slice worktree each]
   B --> BL[re-check start point<br>baseline no worse, scope clean]
-  BL --> G1{{Gate 1: crapper<br>complexity x missing coverage}}
+  BL --> G1{{Gate 1: crapper<br>only when asked<br>complexity x missing coverage}}
   G1 -- over 6 --> CL[cleaner agent<br>fresh context, max 3 rounds]
   CL --> G1
-  G1 -- pass --> G2{{Gate 2: mutator<br>flip operators, rerun tests}}
+  G1 -- pass --> G2{{Gate 2: mutator<br>only when asked<br>flip operators, rerun tests}}
   G2 -- survivor or untested line --> HD[hardener agent<br>fresh context, max 3 rounds]
   HD --> G2
   G2 -- all killed --> FC{{flow check<br>flow.py next exits 0}}
@@ -98,6 +114,8 @@ flowchart TD
 
 ## Quality gates: crapper and mutator
 
+These gates are off by default. `ship` runs them only when your prompt asks, for example "ship ARPP-123 with the crapper and mutator". Without that, the flow check requires only the baseline tests, and the progress board shows both gate rows as skipped. When you ask, `ship` records it with `flow.py enable` and `progress.py enable`.
+
 Two tools that give a pass or a fail, so no agent has to judge code quality by feel. They are forks of Uncle Bob Martin's [crapper](https://github.com/unclebob/crapper) and [mutator](https://github.com/unclebob/mutator), described in [this interview](https://www.youtube.com/watch?v=zcLPGC-tvgk). Models drift on long rule documents, but a tool that exits non-zero does not.
 
 | Tool | Question it answers | Pass | Fail |
@@ -109,7 +127,7 @@ The limit is 6, not the human-sized 4, because agents handle more branches per f
 
 A failing gate starts a short-lived agent with a fresh context and one job. A cleaner lowers the score. A hardener adds a test that kills the survivor. Each gate allows 3 rounds, then asks you. Full rules are in [skills/ship/references/quality-gates.md](skills/ship/references/quality-gates.md).
 
-Each gate has its own row on the progress board, `crap` and `mutation`, and the inspect rows cannot advance until both are done. The board only shows progress. After each baseline run, crapper run and mutator run, the agent saves the real counts with `flow.py record`. Before inspection starts, `python3 -I ~/.agents/tools/flow.py next <KEY> --root <root>` must exit 0. It reads those results for each changed repo's current commit, never the board. A block goes to you, and only you can approve a waiver. The agent makes the request with `python3 -I ~/.agents/tools/flow_approval.py new`, bound to the repo and commit, and you sign it with your own key using `ssh-keygen -Y sign`. It expires within 1 hour. Signing needs a one-time setup with sudo (see Install). Until you do it, a blocked gate cannot be waived. See [tools/flow-gate.md](tools/flow-gate.md) and [tools/flow-approval.md](tools/flow-approval.md). "full send" is never a waiver.
+Each gate has its own row on the progress board, `crap` and `mutation`, and the inspect rows cannot advance until each gate that was asked for is done. A gate that was not asked for is skipped. The board only shows progress. After each baseline run, crapper run and mutator run, the agent saves the real counts with `flow.py record`. Before inspection starts, `python3 -I ~/.agents/tools/flow.py next <KEY> --root <root>` must exit 0. It reads those results for each changed repo's current commit, never the board. A block goes to you, and only you can approve a waiver. The agent asks you in chat. Only after you say yes does it run `python3 -I ~/.agents/tools/flow.py waive`, which saves a waiver for that repo, check and commit. A new commit needs a new waiver. See [tools/flow-gate.md](tools/flow-gate.md). "full send" is never a waiver.
 
 ### Edge cases
 
@@ -358,35 +376,7 @@ flowchart LR
 
 The skills are links, so a `git pull` updates every agent at once. Run `make install` again after a pull that changes `requirements.txt` or the bundled tools. An existing skill folder that is not a link to this checkout is left alone and reported.
 
-`make check` runs each tool once and fails if one is missing. It also warns, without failing, when the waiver setup below is not done.
-
-### One-time waiver setup (needs sudo)
-
-A waiver lets one blocked quality gate through for one commit. The agent can only ask for one. You sign it with a key the agent cannot read, and the tool trusts only a public key that root installed. **Until you do this once, a blocked gate cannot be waived.** The agent has to fix what the gate found.
-
-1. Make a signing key somewhere the agent cannot read it (a hardware key with `-t ed25519-sk` is better):
-
-   ```bash
-   ssh-keygen -t ed25519 -f ~/approver_key -C tstack-approver
-   ```
-
-2. Write a file named `allowed_signers` with one line, your public key from `~/approver_key.pub`:
-
-   ```text
-   tstack-approver namespaces="tstack-flow" ssh-ed25519 AAAA...your-public-key...
-   ```
-
-3. Install it as root, then check that every folder on the path belongs to root:
-
-   ```bash
-   sudo install -d -o root -g wheel -m 755 /etc/tstack
-   sudo install -o root -g wheel -m 644 allowed_signers /etc/tstack/allowed_signers
-   ls -ld /etc /etc/tstack /etc/tstack/allowed_signers
-   ```
-
-   On Linux, use `-g root` in place of `-g wheel`.
-
-To sign a request, read the payload the agent shows, then run `ssh-keygen -Y sign -f ~/approver_key -n tstack-flow payload.txt` and paste the `.sig` back. The full steps and limits are in [tools/flow-approval.md](tools/flow-approval.md).
+`make check` runs each tool once and fails if one is missing.
 
 ## Setup
 

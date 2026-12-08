@@ -1,25 +1,13 @@
 ---
 name: ticket-prework-review
-description: Reviews a local ticket file (Markdown, usually in `.scratch/`) before coding starts. Checks the problem is clear and the scope is tight, hunts for gaps a builder would trip on, adds a short threat model when the ticket touches a trust boundary, suggests how to split the work between agents, and edits the ticket only after the user says yes. Also merges other AI agents' reviews into the ticket. Use whenever the user gives a ticket number, path or file and asks to review, check, tighten, groom or "pre-work" it, asks if a ticket is ready to build, or pastes another agent's review of a ticket to combine or apply, even if they don't say "review". Names the chat tXX-r-vXX, scores the ticket out of 100, and writes a plain report with tables, examples and a picture.
+description: Reviews a local ticket file (Markdown, usually in `.scratch/`) before coding starts, scores it out of 100 and edits it only after the user says yes. Also merges other AI agents' reviews into the ticket. Use whenever the user gives a ticket number, path or file and asks to review, check, tighten, groom or "pre-work" it, asks if a ticket is ready to build, or pastes another agent's review of a ticket to combine or apply, even if they don't say "review". Names the chat tXX-r-vXX.
 ---
 
 Never assume a requirement. Check Jira for the latest requirements before acting. When something is unclear or blocks the work, follow "Decisions and blockers" in `~/.agents/skills/blueprint/references/conventions.md`: search the code and Jira first, decide small things yourself, and bring only big decisions to the user, as a two-line issue with an impact score.
 
 # Ticket pre-work review
 
-Check a ticket before anyone builds it. A vague ticket turns into bugs later, and fixing the words now is cheap.
-
-```mermaid
-flowchart LR
-  find[Find the ticket] --> name[Name the chat]
-  name --> check[Check the ticket]
-  check --> hunt[Hunt for gaps]
-  hunt --> show[Show the report]
-  show --> wait[Wait for a yes]
-  wait --> edit[Edit the ticket]
-```
-
-Never edit the ticket before the user says yes.
+Check a ticket before anyone builds it. The steps run in this order: find the ticket, name the chat, check it, hunt for gaps, show the report, wait for a yes, edit the ticket. Never edit the ticket before the user says yes.
 
 ## To-do list
 
@@ -29,7 +17,7 @@ Before the first step, make a temporary to-do list from this skill's steps:
 python3 -I ~/.agents/tools/todo.py new ticket-prework-review --key <KEY> --from ~/.agents/skills/ticket-prework-review/SKILL.md
 ```
 
-Leave out `--key` when the task has no key. Tick each item when its Done condition is met, with evidence: `todo.py tick ticket-prework-review --key <KEY> N --note "<proof>"`. Mark a stuck item with `todo.py block`, and add a step you find later with `todo.py add`. Show the list with every update. The list deletes itself when the last item is ticked. See "To-do lists" in the conventions file.
+Leave out `--key` when the task has no key. Tick each item when its Done condition is met, with evidence: `todo.py tick ticket-prework-review --key <KEY> N --note "<proof>"`. Mark a stuck item with `todo.py block`, and add a step you find later with `todo.py add`. Show the list with every update. See "To-do lists" in the conventions file.
 
 ## Step 1. Find the ticket
 
@@ -96,15 +84,15 @@ Open a few of the lines and quotes the ticket cites. Report any that no longer m
 
 ### Hunt for gaps
 
-The seven checks find the obvious gaps. These moves find the rest. None lowers the bar for reporting: every gap you report still needs a concrete example of the wrong build it causes.
+The seven checks find the obvious gaps. These moves find the rest. Every gap you report still needs a concrete example of the wrong build it causes.
 
-| Move | Frame it as | Why it finds more |
-|---|---|---|
-| Assume holes | "This ticket has at least three gaps that will make someone build the wrong thing. Find them." | Stops you reading unclear wording as "they probably mean the obvious thing". A ticket with no real gaps still scores Ready. |
-| Build it word for word | "If I built exactly what this says and nothing more, how would it go wrong?" | "Is this ticket clear?" has an easy answer, yes. This forces the wrong build. |
-| List, then check | First list every assumption the ticket makes about the code, the data, the users and the order of events. Then check each assumption alone against the code. | Separate passes catch what one read skips. Example: the ticket assumes every quiz has a teacher, and the code allows quizzes with none. |
-| Past bugs first | For each bug class in the past fixes from step 1, ask whether this ticket could bring it back. | The project already paid for these once. |
-| Ask what else | After the first pass, run up to two more: "Set aside the gaps already found. What subtler ones are left?" Stop when a pass adds nothing. | The first gaps are the obvious ones. |
+| Move | Frame it as |
+|---|---|
+| Assume holes | "This ticket has at least three gaps that will make someone build the wrong thing. Find them." Do not read unclear wording as "they probably mean the obvious thing". A ticket with no real gaps still scores Ready. |
+| Build it word for word | "If I built exactly what this says and nothing more, how would it go wrong?" |
+| List, then check | First list every assumption the ticket makes about the code, the data, the users and the order of events. Then check each assumption alone against the code. Example: the ticket assumes every quiz has a teacher, and the code allows quizzes with none. |
+| Past bugs first | For each bug class in the past fixes from step 1, ask whether this ticket could bring it back. |
+| Ask what else | After the first pass, run up to two more: "Set aside the gaps already found. What subtler ones are left?" Stop when a pass adds nothing. |
 
 ### Threat model for tickets that cross a trust boundary
 
@@ -137,7 +125,7 @@ Start from the seven checks. Present gets full points, Partial gets half (rounde
 | What may and may not be touched | 10 | 5 | 0 |
 | Unusual cases, misuse and tests | 15 | 8 | 0 |
 
-The seven add up to 100 when every check is Present. Then take points off for scope problems. The total cannot go below 0.
+Then take points off for scope problems. The total cannot go below 0.
 
 | Scope problem | Take off |
 |---|---|
@@ -148,10 +136,10 @@ The seven add up to 100 when every check is Present. Then take points off for sc
 | Vague wording | 5 |
 | A cited line or quote that no longer matches the code | 5 |
 
-| Limit on the total | Why | Example |
-|---|---|---|
-| A contradiction, or a Missing "what must work" check, caps it at 59 | A ticket that fights itself, or that nobody can finish, is not ready to build. | 90 points with one contradiction scores 59. |
-| Any other Missing check caps it at 79 | A hole in the ticket can't score as ready. | 85 points with no unusual cases scores 79. |
+| Limit on the total | Example |
+|---|---|
+| A contradiction, or a Missing "what must work" check, caps it at 59 | 90 points with one contradiction scores 59. |
+| Any other Missing check caps it at 79 | 85 points with no unusual cases scores 79. |
 
 | Total | Verdict |
 |---|---|

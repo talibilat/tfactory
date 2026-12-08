@@ -1,17 +1,17 @@
 ---
 name: qa-return
-description: The QA-return track of the pipeline. Takes a ticket that QA reopened after its PR was merged and deployed to dev, replays QA's exact steps, decides why it failed, fixes it on a new PR from the same branch, and moves the ticket back to Code Review with proof of QA's steps. Use when the user types qa-return, or says QA sent a ticket back, reopened it, or found it still failing.
+description: The QA-return track. Fixes a ticket that QA reopened after its PR was merged and deployed to dev, on a new PR from the same branch. Use when the user types qa-return, or says QA sent a ticket back, reopened it, or found it still failing.
 ---
 
-Never assume a requirement. Check Jira for the latest requirements before acting. When something is unclear or blocks the work, follow "Decisions and blockers" in `~/.agents/skills/blueprint/references/conventions.md`: search the code and Jira first, decide small things yourself, and bring only big decisions to the user, as a two-line issue with an impact score.
+Never assume a requirement. Check Jira for the latest requirements before acting. When something is unclear or blocks the work, follow "Decisions and blockers" in `~/.agents/skills/blueprint/references/conventions.md`.
 
-Do only what this skill says, in its order, and never step outside the system (see System rules in the conventions file).
+Follow "System rules (strict)" in that file. Do only what this skill says, in its order.
 
 # qa-return
 
 The track for a ticket that QA reopened. QA tests on the deployed dev environment after the PR is merged, so the earlier work is merged and the fix goes on a **new PR from the same branch**. QA's comment is the bug report and QA's steps are the test.
 
-First read `~/.agents/skills/blueprint/references/conventions.md`. The user's message outranks everything here (see "Your message comes first" in that file). This track joins the ticket's run, as "One run per ticket" in that file says. Called again, it resumes from what is already verified instead of starting over.
+First read `~/.agents/skills/blueprint/references/conventions.md`. The user's message outranks everything here ("Your message comes first"). This track joins the ticket's run ("One run per ticket"). Called again, it resumes from what is already verified.
 
 Call forms: `qa-return PROJ-123` uses QA's latest comment. `qa-return PROJ-123 <comment link>` uses that comment. `qa-return <PR link>` takes the key from the PR. Words the user adds: `plan only` or `just blueprint` stops after step 5, `build only` stops after the build and its quality gates (each a finished narrower request, not a waiver), `agents N` or `no agents` sets the agent plan, `model <name>` sets the agents' model, `skip proof` waives the proof (only the user can say it).
 
@@ -21,7 +21,7 @@ Call forms: `qa-return PROJ-123` uses QA's latest comment. `qa-return PROJ-123 <
 python3 -I ~/.agents/tools/todo.py new qa-return --key <KEY> --from ~/.agents/skills/qa-return/SKILL.md
 ```
 
-Tick each item when its Done condition is met, with evidence. See "To-do lists" in the conventions file.
+Tick each item when its Done condition is met, with evidence ("To-do lists" in the conventions file).
 
 ## 1. Read what QA reported, then resume or set the earlier round aside
 
@@ -48,19 +48,17 @@ Done when the running round was resumed, or the earlier files are in `<KEY>-befo
 
 ## 2. Set the agent plan
 
-Run this full plan without asking, as "Agents" in the conventions file says. Say it in one line:
+Run this full plan without asking ("Agents" in the conventions file). Say it in one line:
 
 - **Research:** the blueprint step 6 tracks plus the `qa-diff` track from step 5, all at once, read-only. Collection tracks on Haiku 5.5, Jira tracks on Sonnet 5.5, all at medium effort.
 - **Build:** one Sonnet builder per subpart, each in its own slice worktree.
 - **Check:** the four `inspect` reviewers and the live run.
 
-`agents N` or `no agents` in the call sets a smaller plan.
-
 Done when the plan is stated in one line.
 
 ## 3. Claim and reopen the task folder
 
-1. Run blueprint steps 1 to 3 for the key, with `Track: qa-return` as the first line of the ticket file. A merged PR on this key is the earlier work, not a reason to stop. The claim rules for a reopened ticket:
+1. Run blueprint steps 1 to 3 for the key, with `Track: qa-return` as the first line of the ticket file. A merged PR on this key is the earlier work, not a reason to stop. Claim rules for a reopened ticket:
    - Assigned to the user, or unassigned: claim it (assignee me, In Progress).
    - Assigned to someone else, QA included: ask the user whether to take it. Never reassign it without that yes.
 2. Bring back the task folder:
@@ -73,7 +71,7 @@ Done when the plan is stated in one line.
    ```
 
    `sync-dev.sh` and `babysit` read this mark.
-4. Bring each branch up to date: `git -C <wt> fetch origin`, then `git -C <wt> merge origin/<default branch>`. When `origin/<branch>` still exists and is not already in the branch, merge it too. After a squash merge the old commits can conflict with dev: stop and show the user the conflicting files. Never rebase or force-push here; both are on the Ask first list.
+4. Bring each branch up to date: `git -C <wt> fetch origin`, then `git -C <wt> merge origin/<default branch>`. When `origin/<branch>` still exists and is not already in the branch, merge it too. After a squash merge the old commits can conflict with dev: stop and show the user the conflicting files. Never rebase or force-push here (both are on the Ask first list).
 5. Install and run the baseline in each worktree, as blueprint step 4 says.
 
 Done when `worktree.sh list <root> <KEY>` shows every repo on the earlier branch name, merged with dev, marked `syncMode merge`, with a baseline row.

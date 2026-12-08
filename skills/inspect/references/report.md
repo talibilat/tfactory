@@ -14,8 +14,7 @@ Use this for the final test result. Plain words, one line per scenario, details 
 
 2. **REQUIREMENT / AC MAPPING**
    - Every requirement and AC on its own line, grouped by source ticket (this ticket, parent task, story, epic).
-   - A result for each: Pass, Fail or Partial.
-   - The evidence type for each: live-tested, code-reviewed, log-reviewed, or any mix.
+   - A result for each (Pass, Fail or Partial) and its evidence type (live-tested, code-reviewed, log-reviewed, or any mix).
 
 3. **SCENARIOS VALIDATED.** One table for positive, negative and edge cases together.
 
@@ -27,8 +26,8 @@ Use this for the final test result. Plain words, one line per scenario, details 
    - P3: moderate regression candidate. A standard functional scenario with limited impact or an existing workaround. Cover it in full regression runs.
    - P4: low regression candidate. Minor, cosmetic or rarely used. Cover it in extended regression or when time allows.
    - "-": not worth regression testing.
-   - Give each scenario exactly one rank, based on how bad a failure would be, not on whether it passed.
-   - For P1 and P2 items, add a short note on which other modules the change may affect.
+   - Give each scenario one rank, based on how bad a failure would be, not on whether it passed.
+   - For P1 and P2 items, note which other modules the change may affect.
 
 4. **BUGS RAISED**
    - Ticket key and a one-line summary for each new bug. In pipeline mode these are drafts.
@@ -38,7 +37,7 @@ Use this for the final test result. Plain words, one line per scenario, details 
 
 5. **OBSERVATIONS.** Improvement ideas, UX remarks and out-of-scope findings. These are not bugs and are not filed as bugs.
 
-6. **NOT TESTED.** Every scenario that could not be validated, one line each, with the reason: no test data, no access to logs, needs a two-session or concurrency repro, out of scope for the layers, account blocked by 2FA, needs a decision first, and so on. Nothing is silently left out.
+6. **NOT TESTED.** Every scenario that could not be validated, one line each, with the reason (no test data, no access to logs, needs a concurrency repro, account blocked by 2FA, needs a decision first, and so on). Nothing is silently left out.
 
 7. **VERDICT.** One clear recommendation with a short reason:
    - **Done.** All ACs pass and there are no open Medium or higher bugs from this validation.

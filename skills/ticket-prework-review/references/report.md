@@ -8,11 +8,10 @@ Write for someone who doesn't write code. The top half must make sense without o
 |---|---|---|
 | Short sentences in everyday words | "AC 1 conflicts with the fail-open path." | "Rule 1 says every question gets a result. But if the check breaks, the run carries on with no result. Example: the check times out, and rule 1 looks failed even though nothing went wrong." |
 | An example in every row | "Edge cases incomplete." | "Example: a quiz where no skill fits any question. The ticket doesn't say what happens." |
-| Product words, not code words | "The payload persists via the fallback." | "The questions are saved through the backup route." |
 | Code details go at the bottom | "`processor.ts:2517` skips the judge." | Top: "One save route skips the check." Bottom, under Evidence for developers: `processor.ts:2517`. |
 | Label made-up examples | Presenting an invented case as real | "Example (made up): a memory question linked to a vision skill." |
 
-Common swaps:
+Use product words, not code words. Common swaps:
 
 | Instead of | Say |
 |---|---|
@@ -29,9 +28,7 @@ Common swaps:
 
 ## Pictures
 
-Draw diagrams with Mermaid. Use 3 to 6 boxes with everyday labels. Show what happens in the product, not how the code is laid out. If the chat can't show Mermaid, use plain text arrows.
-
-Every report has two pictures:
+Draw diagrams with Mermaid, 3 to 6 boxes with everyday labels. Show what happens in the product, not how the code is laid out. If the chat can't show Mermaid, use plain text arrows. Every report has two pictures:
 
 1. **The main problem or fix.** Example:
 
@@ -88,4 +85,4 @@ Changes table columns: **# | Section | Add, Change or Remove | Example | Now say
 
 ## Last check
 
-Before sending, read only the top half. Could a project manager explain each problem, its example and its fix? If not, rewrite that row.
+Before sending, read only the top half. If a project manager could not explain a problem, its example and its fix, rewrite that row.

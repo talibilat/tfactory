@@ -1,6 +1,6 @@
 ---
 name: agents-subagents
-description: How to use Claude Code subagents, from code.claude.com/docs/en/sub-agents. Built-in types, custom agent files in .claude/agents/, tools, models, worktree isolation, background runs and resuming. Use when handing a side task to a subagent, choosing a subagent type, or writing an agent file.
+description: How to use Claude Code subagents: built-in types, custom agent files in .claude/agents/, tools, worktree isolation, background runs and resuming. Use when handing a side task to a subagent, choosing a subagent type, or writing an agent file.
 ---
 
 # agents-subagents
@@ -9,11 +9,10 @@ A subagent is a helper Claude the main Claude starts inside the session. It has 
 
 ## When it fits
 
-- A side task would fill the main chat with search results, logs or file contents.
 - The work needs limits, such as a reviewer with read-only tools.
 - Simple work can run on a cheaper model such as Haiku.
 
-Keep work in the main chat for back-and-forth with the user, phases that share a lot of context, quick targeted changes, and when speed matters.
+`agents-first` says when a side task is worth a subagent. Keep work in the main chat for back-and-forth with the user, phases that share a lot of context, quick targeted changes, and when speed matters.
 
 ## Built-in types
 
@@ -44,14 +43,14 @@ Where files live, highest priority first: managed settings, the `--agents` JSON 
 
 Frontmatter fields: `name` and `description` are required. Optional: `tools` or `disallowedTools`, `model` (`sonnet`, `opus`, `haiku`, `fable`, a full model ID, or `inherit`), `permissionMode`, `maxTurns`, `skills` (preloaded), `mcpServers`, `hooks`, `memory` (`user`, `project`, `local`), `effort`, `isolation: worktree`, `background`, `omitClaudeMd`, `initialPrompt`. Plugin agents ignore `hooks`, `mcpServers` and `permissionMode`.
 
-Keep each `description` short: past about 15,000 tokens of combined descriptions, Claude Code warns at startup. Put detail in the body, which loads only when the agent runs.
+Keep each `description` short. Past about 15,000 tokens of combined descriptions, Claude Code warns at startup. Put detail in the body, which loads only when the agent runs.
 
 ## Starting and steering
 
 - Ask in words ("use the code-reviewer subagent to..."), or @-mention it: `@"code-reviewer (agent)"`.
-- Run a whole session as one agent: `claude --agent code-reviewer`, or set `"agent"` in `.claude/settings.json`.
+- Run a whole session as one agent with `claude --agent code-reviewer`, or set `"agent"` in `.claude/settings.json`.
 - Block one: `"permissions": {"deny": ["Agent(Explore)"]}`. Limit which agents a coordinator may start: `tools: Agent(worker, researcher), Read, Bash`.
-- Model order: the model named on the call, then the file's `model`, then `CLAUDE_CODE_SUBAGENT_MODEL`, then the main model. `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1` forces the variable on every subagent.
+- Model order and the `CLAUDE_CODE_SUBAGENT_MODEL` variables: see "Setting an agent's model" in `agents-models`.
 
 ## What a subagent knows
 

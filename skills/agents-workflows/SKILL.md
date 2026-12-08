@@ -1,6 +1,6 @@
 ---
 name: agents-workflows
-description: How to run Claude Code dynamic workflows, from code.claude.com/docs/en/workflows. A script that runs many subagents in the background, with approval, the /workflows view, saving, resuming, limits and cost. Use when a job outgrows a few subagents, needs findings checked against each other, or the user says workflow or ultracode.
+description: How to run Claude Code dynamic workflows, scripts that run many subagents in the background. Use when a job outgrows a few subagents, needs findings checked against each other, or the user says workflow or ultracode.
 ---
 
 # agents-workflows
@@ -9,7 +9,7 @@ A dynamic workflow is a JavaScript script that runs many subagents. Claude write
 
 ## When it fits
 
-Jobs too big for one conversation to coordinate, or that need a check across agents: a codebase bug sweep, a 500-file migration, research cross-checked between sources, a plan drafted from several angles.
+Jobs too big for one conversation to coordinate, or that need findings checked across agents, such as a 500-file migration or a plan drafted from several angles.
 
 | | Subagents | Agent teams | Workflows |
 |---|---|---|---|
@@ -20,7 +20,7 @@ Jobs too big for one conversation to coordinate, or that need a check across age
 ## Starting one
 
 - The user says "use a workflow" or types `ultracode` in their own prompt. Choosing the workflow option in an `agents-first` question counts too.
-- `/deep-research <question>` is the built-in one: it searches from several angles, checks sources and returns a cited report.
+- `/deep-research <question>` is the built-in one. It searches from several angles, checks sources and returns a cited report.
 - `/effort ultracode` makes Claude plan a workflow for every substantial task in the session. It spends far more tokens. Turn it off with `/effort ultracode off`.
 
 Before writing a script, load the `workflow-authoring` skill. The script shape:
@@ -34,11 +34,11 @@ const audits = await pipeline(found.files, file => agent(`Audit ${file} for miss
 return audits.filter(Boolean)
 ```
 
-`agent()` starts one subagent, `pipeline()` one per item, `parallel()` runs tasks at once, `phase()` groups agents in the progress view, `log()` prints a line. `Date.now()`, `Math.random()` and `new Date()` throw; pass timestamps in through `args`. No `import()`, no direct file or shell access: agents do that work.
+`agent()` starts one subagent, `pipeline()` one per item, `parallel()` runs tasks at once, `phase()` groups agents in the progress view, `log()` prints a line. `Date.now()`, `Math.random()` and `new Date()` throw, so pass timestamps in through `args`. No `import()`, no direct file or shell access. Agents do that work.
 
 ## Approval
 
-The CLI shows the planned phases with Yes, "don't ask again" (named workflows only), view script, and No. Auto mode asks on the first launch only. Bypass mode, `claude -p` and the Agent SDK show no prompt; allow it there with a `Workflow` permission rule. Before a long run, add the tools agents need to your allow rules.
+The CLI shows the planned phases with Yes, "don't ask again" (named workflows only), view script, and No. Auto mode asks on the first launch only. Bypass mode, `claude -p` and the Agent SDK show no prompt, so allow it there with a `Workflow` permission rule. Before a long run, add the tools agents need to your allow rules.
 
 ## Watching and managing
 
