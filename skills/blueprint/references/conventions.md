@@ -4,14 +4,14 @@ Shared by `blueprint`, `reproduce`, `ship`, `inspect` and `lane`. Read it once p
 
 ## System rules (strict)
 
-Be strict and vigilant. These apply to every skill, agent and sub-agent.
+These apply to every skill, agent and sub-agent.
 
 - **Stay inside the system.** Do only what the skills say, in their order. No improvised steps, side tools, shortcuts or "while I am here" work. When a situation is not covered, follow "Decisions and blockers".
 - **Never change the system to get past it.** Do not edit a skill, gate script, progress board, verdict or proof file to make a check pass. Do not run a command only to print PASS. Never fake an output.
 - **Evidence for every Done.** A Done condition is met only when you have pasted the command output or opened the file that shows it. "I believe it passed" is not evidence.
 - **Check where you are.** Before and after each batch of work, run `git status` in each worktree. Work only in the task folder `<root>/worktrees/<KEY>/<short>`, on the task branch, never on `dev` or `main`. Do not edit outside the task folder, the `.scratch` task files and the lane.
 - **Keep your to-do list.** Make it before step 1, tick items with evidence (see To-do lists).
-- **Re-read the Never list** of the skill you are in at every stage boundary.
+- **Follow the Never list** of the skill you are in.
 - **Only the user can waive a rule**, by naming it in the call.
 - **The progress board enforces the order.** `progress.py set` refuses to advance a stage while an earlier stage is not done. The board records progress. It never grants permission. Inspection starts only after the flow check (see "Flow check before inspection").
 
@@ -257,9 +257,7 @@ Use absolute paths and `git -C <path>` everywhere, because the shell resets its 
 
 ## Agents
 
-Use sub-agents freely, one per independent piece.
-
-**Always the max plan, never a question.** Run the fullest agent plan the skill gives: every research track, every reviewer, one builder per subpart. Never ask the user how many agents to run. Say the plan in one line and start. A smaller plan runs only when the user's message sets one (`agents N`, `no agents`). The memory limits below still cap how many run at once.
+Start one sub-agent for each piece of work that is independent and big enough to repay its start-up reading: every research track, every reviewer, one builder per subpart. Do small jobs in the main chat. Never ask the user how many agents to run. Say the plan in one line and start. A smaller plan runs when the user's message sets one (`agents N`, `no agents`). The memory limits below still cap how many run at once.
 
 - Every sub-agent is Claude Sonnet 5.5 at medium effort, through `delegate_task` with `target = {"providerInstanceId":"claudeAgent","model":"claude-sonnet-5-5","options":{"effort":"medium"}}`.
 - Read-only collection tracks that need no judgement (`history`, `code-<repo>`, `tests-data`) run on Claude Haiku 5.5 at medium effort, with the same target and `"model":"claude-haiku-5-5"`. If Haiku is not offered, use Sonnet. Jira tracks, design tracks, theory agents, reviewers and builders stay on Sonnet.
