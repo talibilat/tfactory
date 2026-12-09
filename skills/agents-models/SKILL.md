@@ -35,14 +35,12 @@ Set it with `/effort`, `--effort`, `CLAUDE_CODE_EFFORT_LEVEL`, or `effortLevel` 
 
 ## Defaults for agents
 
-These are house defaults, not rules from the docs.
+These are house defaults, not rules from the docs. Agents run on Sonnet. Only read-only collection goes lower, and a bigger model needs the user's approval on a card.
 
 | Agent's job | Model and effort |
 |---|---|
-| Searching, reading, collecting files or logs | `haiku`, low or medium |
-| Building from a clear plan, reviewing code, writing tests | `sonnet`, medium |
-| Planning, judging trade-offs, merging other agents' findings | `opus`, high |
-| Unclear root cause, architecture, long runs alone | `fable`, high |
+| Searching, reading, collecting files or logs | `haiku`, medium |
+| Everything else: building, reviewing, writing tests, planning, judging trade-offs, merging findings, root causes | `sonnet`, medium. Raise to high for planning, trade-offs and unclear root causes |
 
 ## Setting an agent's model
 

@@ -5,7 +5,7 @@ description: Default start for every task when Claude is the main model. Decides
 
 # agents-first
 
-Run this at the start of every task while Claude is the main model. When the work splits, run the max plan (step 3). Never ask the user how many agents to start.
+Run this at the start of every task while Claude is the main model. When the work splits, run the plan in step 3. Never ask the user how many agents to start.
 
 ## 1. Does the task split?
 
@@ -38,7 +38,7 @@ Done when every part has an approach, an agent count and a model.
 
 ## 3. Start the max plan
 
-The agent count is always max: one agent for every independent part, every research track, every reviewer, and one builder per subpart. Say the plan in one line (the approach, how many agents, the model each runs) and start.
+Start one agent for each independent part that is big enough to repay its start-up reading: every research track, every reviewer, one builder per subpart. Do the small parts in this chat. Say the plan in one line (the approach, how many agents, the model each runs) and start.
 
 Three things change this:
 
