@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """List every agent skill installed on this machine, read from the SKILL.md files themselves.
 
-Usage: skills.py [--json] [--agent claude|codex|cursor|all] [--project DIR] [--find WORD]
+Usage: skills.py [--json] [--agent claude|codex|cursor|gemini|all] [--project DIR] [--find WORD]
 
 Each skill is reported once per real file (symlinks are followed and de-duplicated), with the agents that
 load it, the name you type, whether only a human can invoke it, and the first sentence of its description.
@@ -116,12 +116,35 @@ def locations(projects):
     # Cursor: user skills and built-ins.
     yield ("cursor", "user", "", HOME / ".cursor/skills")
     yield ("cursor", "built-in", "", HOME / ".cursor/skills-cursor")
+    # Gemini / Antigravity: user config skills, CLI skills, and enabled plugins.
+    yield ("gemini", "user", "", HOME / ".gemini/config/skills")
+    yield ("gemini", "cli", "", HOME / ".gemini/antigravity-cli/skills")
+    gemini_plugins_dir = HOME / ".gemini/config/plugins"
+    gemini_plugin_cfg = {}
+    try:
+        gemini_plugin_cfg = json.loads((HOME / ".gemini/config/config.json").read_text()).get("plugins", {}) or {}
+    except Exception:
+        pass
+    for d in sorted(gemini_plugins_dir.glob("*")) if gemini_plugins_dir.is_dir() else []:
+        if not d.is_dir() or not (d / "plugin.json").is_file():
+            continue
+        try:
+            pmeta = json.loads((d / "plugin.json").read_text())
+        except Exception:
+            pmeta = {}
+        override = (gemini_plugin_cfg.get(d.name) or {}).get("enabled")
+        if override is False or (override is None and pmeta.get("disabled") is True):
+            continue
+        yield ("gemini", f"plugin {d.name}", "", d / "skills")
     # Project skills for the given project folders.
     for proj in projects:
         p = Path(proj).expanduser().resolve()
         yield ("claude", f"project {p.name}", "", p / ".claude/skills")
         yield ("codex", f"project {p.name}", "", p / ".agents/skills")
         yield ("cursor", f"project {p.name}", "", p / ".cursor/skills")
+        yield ("gemini", f"project {p.name}", "", p / ".gemini/skills")
+        yield ("gemini", f"project {p.name}", "", p / ".agents/skills")
+        yield ("gemini", f"project {p.name}", "", p / ".agent/skills")
 
 
 def collect(projects, agent_filter):
@@ -159,7 +182,7 @@ def collect(projects, agent_filter):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--json", action="store_true")
-    ap.add_argument("--agent", default="all", choices=["all", "claude", "codex", "cursor"])
+    ap.add_argument("--agent", default="all", choices=["all", "claude", "codex", "cursor", "gemini"])
     ap.add_argument("--project", action="append", default=[], help="also scan this project's .claude/.agents/.cursor skills")
     ap.add_argument("--find", help="only skills whose name or description contains this word")
     a = ap.parse_args()

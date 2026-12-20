@@ -1,6 +1,6 @@
 ---
 name: lane
-description: Starts a separate app copy per agent for live tests, screenshots and logs. Use lane compose for any Docker Compose project, or the Aruva profile for its shared services, fixtures and memory limits. Use when the user asks for a lane or another skill needs a private test environment.
+description: Starts a separate app copy per agent for live tests, screenshots and logs. Use lane compose for any Docker Compose project, or the Aruva profile for its shared services, fixtures and memory limits. Use when the user asks for a lane or another skill needs a private test environment. IMPORTANT: Read ~/.agents/skills/lane/SKILL.md (not ~/.t3).
 ---
 
 Be strict and vigilant. Do only what this skill says, in its order, and never step outside the system (see System rules in the conventions file).

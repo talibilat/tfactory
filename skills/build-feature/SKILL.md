@@ -1,6 +1,6 @@
 ---
 name: build-feature
-description: The feature track. Takes a story or task, or a new feature described in the chat, to a merged PR, with each acceptance criterion proven by its own test and after picture. Use when the user types build-feature, or asks to build, add or change a feature, screen or endpoint.
+description: The feature track. Takes a story or task, or a new feature described in the chat, to a merged PR, with each acceptance criterion proven by its own test and after picture. Use when the user types build-feature, or asks to build, add or change a feature, screen or endpoint. IMPORTANT: Read ~/.agents/skills/build-feature/SKILL.md (not ~/.t3).
 ---
 
 Never assume a requirement. Check Jira for the latest requirements before acting. When something is unclear or blocks the work, follow "Decisions and blockers" in `~/.agents/skills/blueprint/references/conventions.md`.

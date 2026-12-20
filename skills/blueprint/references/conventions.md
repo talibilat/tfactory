@@ -176,7 +176,7 @@ Only the user can approve a waiver, by saying yes in the chat when you ask. Afte
 
 ## Companion skills
 
-Find a skill by looking for `<name>/SKILL.md` under `~/.agents/skills`, `~/.claude/skills`, `~/.codex/skills`, `~/.cursor/skills` and the plugin folders `~/.claude/plugins` and `~/.cursor/plugins`.
+Find a skill by looking for `<name>/SKILL.md` under `~/.agents/skills`, `~/.claude/skills`, `~/.codex/skills`, `~/.cursor/skills`, `~/.gemini/config/skills` and the plugin folders `~/.claude/plugins`, `~/.cursor/plugins` and `~/.gemini/config/plugins`.
 
 | Used for | Skill | If it is not installed |
 |---|---|---|

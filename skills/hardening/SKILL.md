@@ -1,6 +1,6 @@
 ---
 name: hardening
-description: Runs mutation testing and adds focused tests for changes the existing suite misses. Use when ship finds a surviving mutant or an untested changed line, or the user asks to harden tests.
+description: Runs mutation testing and adds focused tests for changes the existing suite misses. Use when ship finds a surviving mutant or an untested changed line, or the user asks to harden tests. IMPORTANT: Read ~/.agents/skills/hardening/SKILL.md (not ~/.t3).
 ---
 
 # Harden tests

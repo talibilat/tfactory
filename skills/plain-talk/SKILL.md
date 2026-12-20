@@ -1,6 +1,6 @@
 ---
 name: plain-talk
-description: Explains any situation, ticket, bug, PR, skill or technical result in everyday language for a reader who does not work in tech. Has a brief mode other skills call. Use when the user types plain-talk, asks to "explain simply", "in layman terms", "like I am not technical", "talk like a human", or names a skill or concept and wants it explained.
+description: Explains any situation, ticket, bug, PR, skill or technical result in everyday language for a reader who does not work in tech. Has a brief mode other skills call. Use when the user types plain-talk, asks to "explain simply", "in layman terms", "like I am not technical", "talk like a human", or names a skill or concept and wants it explained. IMPORTANT: Read ~/.agents/skills/plain-talk/SKILL.md (not ~/.t3).
 ---
 
 Never assume a requirement. Check Jira for the latest requirements before acting. When something is unclear or blocks the work, follow "Decisions and blockers" in `~/.agents/skills/blueprint/references/conventions.md`.

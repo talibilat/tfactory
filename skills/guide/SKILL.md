@@ -1,6 +1,6 @@
 ---
 name: guide
-description: The guide to the tfactory skills (full-send, fix-bug, build-feature, qa-return, blueprint, reproduce, proof, ship, inspect, lane, babysit, council, deep-spec, hardening, postwork, ticket-prework-review, modernize, explain-jira, explain-pr, code-review-sync, unslop, agents-first). Says when and how to use each one, where the work stands from the middle of any chat, and what to do next. Also lists every skill installed on this machine. Use when the user types guide, asks what to do next, which skill fits, how a skill works, or which skills exist.
+description: The guide to the tfactory skills (ticket-intake, full-send, fix-bug, build-feature, qa-return, blueprint, reproduce, proof, ship, inspect, lane, babysit, council, deep-spec, hardening, postwork, ticket-prework-review, modernize, explain-jira, explain-pr, code-review-sync, unslop, agents-first). Says when and how to use each one, where the work stands from the middle of any chat, and what to do next. Also lists every skill installed on this machine. Use when the user types guide, asks what to do next, which skill fits, how a skill works, or which skills exist. IMPORTANT: Read ~/.agents/skills/guide/SKILL.md (not ~/.t3).
 ---
 
 Never assume a requirement. Check Jira for the latest requirements before acting. When something is unclear or blocks the work, follow "Decisions and blockers" in `~/.agents/skills/blueprint/references/conventions.md`: search the code and Jira first, decide small things yourself, and bring only big decisions to the user, as a two-line issue with an impact score.
@@ -72,6 +72,7 @@ Show this table, then one line on how the stages follow each other. The order an
 | `lane` | Whenever the app must run for real: before proof, live run, after proof. The other skills call it | `lane`, or let the pipeline call it | A private copy of Aruva per agent, UI screenshots, API transcripts and logs. Queues when memory is short, caps container memory, and closes every lane when testing ends |
 | `babysit` | A PR is open and must reach merge. `ship` calls it | `babysit <PR link>` | Failed checks fixed, every comment answered and resolved, the branch kept up to date, until merged |
 | `council` | A plan, a change or a decision deserves a second, third and fourth opinion | `council`, with the thing to review | Grok 4.7, Claude Opus 5.5 and GPT Sol at medium effort, scored out of 10, repeated until they agree |
+| `ticket-intake` | Runs first, on its own, whenever you give a Jira ticket for any work | `ticket-intake PROJ-123`, or just give the ticket | A verdict (GO, GATHER, DUPLICATE, OVERLAP, HAND OVER or WAIT) with related tickets, PRs and people as proof. A clear GO gets a short note and the work carries on. Anything else stops and asks you. It changes nothing in Jira |
 | `deep-spec` | A ticket needs a deep look and a rewritten spec before anyone builds it | `deep-spec PROJ-123`, plus any links with notes. Add `spec only` to stop after the spec | Every ticket claim checked, work in flight found, security and bug review, grilling and a council, a spec where every line has a source. Jira changes only with your yes. Chat named `Spec <KEY>`. Then the run carries on into the build track (`fix-bug`, `build-feature` or `qa-return`) once the open questions are answered, unless you said `spec only` |
 | `modernize` | An old PR has fallen behind | `modernize <PR link>` | A verdict (MODERNIZE, REWORK or CLOSE) and a rebased branch when it should live |
 | `explain-jira` | Someone commented on a ticket and you want it explained | `explain-jira <Jira link>` | What the ticket is, what each person asks, what to do next. Chat named `JC <KEY>` |
@@ -104,7 +105,7 @@ Read its `SKILL.md` and explain it in a few plain sentences with an everyday exa
    python3 -I ~/.agents/tools/skills.py
    ```
 
-   Add `--project <repo path>` for each repo the user is working in. Add `--agent claude|codex|cursor` to show one agent, or `--find <word>` to search. `--json` gives the raw records.
+   Add `--project <repo path>` for each repo the user is working in. Add `--agent claude|codex|cursor|gemini` to show one agent, or `--find <word>` to search. `--json` gives the raw records.
 2. Add the built-ins. Claude Code ships some skills inside the app (for example `code-review`, `simplify`, `loop`, `schedule`, `init`) with no file on disk. Compare this session's skill list with the scanner output and add each skill the scan missed as a row marked "built-in (from this session)".
 3. Show the tables grouped as the scanner groups them, then one line with the totals per agent.
 

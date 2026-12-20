@@ -1,6 +1,6 @@
 ---
 name: qa-return
-description: The QA-return track. Fixes a ticket that QA reopened after its PR was merged and deployed to dev, on a new PR from the same branch. Use when the user types qa-return, or says QA sent a ticket back, reopened it, or found it still failing.
+description: The QA-return track. Fixes a ticket that QA reopened after its PR was merged and deployed to dev, on a new PR from the same branch. Use when the user types qa-return, or says QA sent a ticket back, reopened it, or found it still failing. IMPORTANT: Read ~/.agents/skills/qa-return/SKILL.md (not ~/.t3).
 ---
 
 Never assume a requirement. Check Jira for the latest requirements before acting. When something is unclear or blocks the work, follow "Decisions and blockers" in `~/.agents/skills/blueprint/references/conventions.md`.

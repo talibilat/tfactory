@@ -1,6 +1,6 @@
 ---
 name: unslop
-description: Default writing style for every agent. Apply before writing or editing any prose (replies, docs, commits, comments, pull requests), even when the user did not name this skill.
+description: Default writing style for every agent. Apply before writing or editing any prose (replies, docs, commits, comments, pull requests), even when the user did not name this skill. IMPORTANT: Read ~/.agents/skills/unslop/SKILL.md (not ~/.t3).
 ---
 
 Never assume a requirement. Check Jira for the latest requirements before acting. When something is unclear or blocks the work, follow "Decisions and blockers" in `~/.agents/skills/blueprint/references/conventions.md`.

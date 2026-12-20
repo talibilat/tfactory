@@ -1,6 +1,6 @@
 ---
 name: agents-worktrees
-description: How to isolate parallel Claude Code sessions and subagents in git worktrees: the --worktree flag, EnterWorktree, .worktreeinclude, base branch and cleanup. Use when several agents or sessions edit the same repo, or the user asks for a worktree.
+description: 'How to isolate parallel Claude Code sessions and subagents in git worktrees: the --worktree flag, EnterWorktree, .worktreeinclude, base branch and cleanup. Use when several agents or sessions edit the same repo, or the user asks for a worktree. IMPORTANT: Read ~/.agents/skills/agents-worktrees/SKILL.md (not ~/.t3).'
 ---
 
 # agents-worktrees

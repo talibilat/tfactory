@@ -3,8 +3,7 @@
 tfactory is a software factory. A Jira ticket goes in, and a merged pull request
 with before and after proof comes out. Every step is checked by a tool, not by
 the agent's word, and only the user can waive a gate. It is a set of agent
-skills and tools that take a ticket from To Do to a merged pull request. They work in Claude Code, Codex and
-Cursor. Some use [T3 Code](https://github.com/pingdotgg/t3code) features when
+skills and tools that take a ticket from To Do to a merged pull request. They work in Claude Code, Codex, Cursor and Gemini (Antigravity). Some use [T3 Code](https://github.com/pingdotgg/t3code) features when
 they are available and fall back to native tools when they are not.
 
 tfactory was called tstack before. The idea and the layout of this repo come from
@@ -26,6 +25,7 @@ tfactory was called tstack before. The idea and the layout of this repo come fro
 | `lane` | "lane" | A private running copy of the app per agent, for screenshots, API calls and logs. `lane compose` works for any Docker Compose project. Aruva has its own profile. |
 | `hardening` | "harden the tests" | Runs mutation testing on the change and adds tests for every change the suite misses. `ship` uses it for Gate 2, which runs only when asked. |
 | `babysit` | "babysit" | Watches a PR through CI and review, fixes real findings, resolves every comment, stays until merged. |
+| `ticket-intake` | Runs first on any Jira ticket | Reads the ticket, searches Jira, code and PRs for duplicates, similar work, work in flight and people who know the area. Says GO, GATHER, DUPLICATE, OVERLAP, HAND OVER or WAIT. A clean GO gets a short note and the work carries on. Anything else stops and asks you. Never changes Jira. |
 | `deep-spec` | "deep-spec PROJ-123" | Investigates before anyone builds, and writes no code itself. Checks the ticket's claims against the code, finds work already built or about to merge, reviews security and likely bugs, grills you and runs a council, then rewrites the spec. Posts to Jira only with your yes on the exact text. Then carries on into the build track, unless you add "spec only". |
 | `council` | "council" | Gets a review from Grok, Claude Opus and GPT at medium effort, and loops until they agree. |
 | `modernize` | "modernize" | Rebases an old PR and decides if it should still exist. |
@@ -55,7 +55,7 @@ tfactory was called tstack before. The idea and the layout of this repo come fro
 
 The [design skills](skills/README.md) contains the original img2threejs, Playwright CLI, Taste, and Impeccable design polish skills, plus the awesome-design-md reference library. The previous design collection has been removed.
 
-These sources are mandatory for design work under [the design policy](DESIGN-STACK.md). All five entries live directly under `skills/`, including a local entry for the reference library. The installer discovers them with the other tfactory skills and links them for Claude Code, Codex, and Cursor. It also adds the mandatory rule to their global instructions. Blueprint, ship, and inspect apply the stack during planning, building, and review. No combined skill replaces the originals.
+These sources are mandatory for design work under [the design policy](DESIGN-STACK.md). All five entries live directly under `skills/`, including a local entry for the reference library. The installer discovers them with the other tfactory skills and links them for Claude Code, Codex, Cursor and Gemini. It also adds the mandatory rule to their global instructions. Blueprint, ship, and inspect apply the stack during planning, building, and review. No combined skill replaces the originals.
 
 The policy keeps the user's minimal design and plain-copy preference. It requires relevant use of every source and evidence for any pending or inapplicable stage. img2threejs is used for requested 3D work; the library is consulted before visual direction; Impeccable polishes the result; Playwright verifies web behaviour through the host's permitted browser tools.
 
@@ -319,6 +319,7 @@ flowchart LR
 | `babysit` | Posts the review-fix and merge updates | Pushes fixes, replies, resolves threads | Fixes what CI and reviewers found | Reruns the live steps a fix touches | Merge, unless you asked in clear words |
 | `modernize` | Reads the ticket | Updates the PR's own branch after a rebase | Rebases | Reruns checks | Merge, close, widen the scope |
 | `council` | Nothing | Nothing | Reads only | Nothing | Edit anything |
+| `ticket-intake` | Reads only | Reads PRs and branches | Nothing | Nothing | Write to Jira, claim, comment or contact anyone |
 | `deep-spec` | Reads. Edits the description and posts comments only with your yes on the exact text | Reads PRs | Makes the task worktree, reads only | Nothing | Change code, claim or post without your yes |
 | `explain-jira` | Reads only | Nothing | Nothing | Nothing | Post without your yes |
 | `explain-pr` | Reads the ticket summary | Reads only | Nothing | Nothing | Post, resolve or push without your yes |
@@ -345,7 +346,7 @@ Every skill stops and asks before these: a force-push or history rewrite, a data
 
 ## Install
 
-On a new laptop, one command installs every skill for Claude Code, Codex and Cursor, plus the tools the skills run:
+On a new laptop, one command installs every skill for Claude Code, Codex, Cursor and Gemini, plus the tools the skills run:
 
 ```bash
 git clone https://github.com/talibilat/tfactory ~/Documents/Projects/tfactory
@@ -362,13 +363,14 @@ flowchart LR
   S --> C["~/.claude/skills"]
   S --> X["~/.codex/skills"]
   S --> R["~/.cursor/skills"]
+  S --> G["~/.gemini/config/skills"]
   M --> T["~/.agents/tools<br>link to tools/ in the checkout"]
   M --> B["~/.local/bin<br>crapper, mutator, harden, lane"]
 ```
 
 | What it installs | Where |
 |---|---|
-| Every skill, as a link to this checkout | `~/.agents/skills/`, then linked into `~/.claude/skills/`, `~/.codex/skills/` and `~/.cursor/skills/` |
+| Every skill, as a link to this checkout | `~/.agents/skills/`, then linked into `~/.claude/skills/`, `~/.codex/skills/`, `~/.cursor/skills/` and `~/.gemini/config/skills/` |
 | Every CLI tool the skills run (see [tools/README.md](tools/README.md)) | `~/.agents/tools/`, a link to `tools/` in this checkout |
 | crapper and mutator (source in `tools/`) | `.venv/` inside the checkout |
 | The lane browser scripts | `tools/lane/node_modules/` |

@@ -1,6 +1,6 @@
 ---
 name: agents-first
-description: Default start for every task when Claude is the main model. Decides whether the work splits across agents, picks the approach and model, and starts the max plan without asking how many. Use at the start of every task, and when the user asks how to run work in parallel.
+description: Default start for every task when Claude is the main model. Decides whether the work splits across agents, picks the approach and model, and starts the max plan without asking how many. Use at the start of every task, and when the user asks how to run work in parallel. IMPORTANT: Read ~/.agents/skills/agents-first/SKILL.md (not ~/.t3).
 ---
 
 # agents-first

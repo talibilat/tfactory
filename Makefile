@@ -11,7 +11,7 @@ check:
 	.venv/bin/mutator --help > /dev/null
 	tools/harden --help > /dev/null
 	tools/lane/lane compose --help > /dev/null
-	@for d in skills/*/; do name=$$(basename $$d); test -e "$$HOME/.agents/skills/$$name" || { echo "missing skill link: $$name"; exit 1; }; done
+	@for d in skills/*/; do name=$$(basename $$d); test -e "$$HOME/.agents/skills/$$name" || { echo "missing skill link: $$name"; exit 1; }; test -e "$$HOME/.gemini/config/skills/$$name" || { echo "missing Gemini skill link: $$name"; exit 1; }; done
 	python3 -B tools/tests/test_flow.py
 	python3 -B tools/tests/test_progress.py
 	python3 -B tools/tests/test_proof_meaningful.py

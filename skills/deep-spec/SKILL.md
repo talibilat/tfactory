@@ -1,6 +1,6 @@
 ---
 name: deep-spec
-description: Deep investigation of a Jira ticket and its sub-tasks that rewrites its spec. Posts to Jira only with the user's yes, then carries on into the build track unless the user says "spec only". Changes no code itself. Use when the user types deep-spec, or asks to investigate a ticket, rewrite or fix its spec, or check a ticket before anyone builds it.
+description: Deep investigation of a Jira ticket and its sub-tasks that rewrites its spec. Posts to Jira only with the user's yes, then carries on into the build track unless the user says "spec only". Changes no code itself. Use when the user types deep-spec, or asks to investigate a ticket, rewrite or fix its spec, or check a ticket before anyone builds it. IMPORTANT: Read ~/.agents/skills/deep-spec/SKILL.md (not ~/.t3).
 ---
 
 Never assume a requirement. Check Jira for the latest requirements before acting. When something is unclear or blocks the work, follow "Decisions and blockers" in `~/.agents/skills/blueprint/references/conventions.md`: search the code and Jira first, decide small things yourself, and bring only big decisions to the user, as a two-line issue with an impact score.
@@ -23,6 +23,8 @@ Match the effort to the ticket. In step 1, size the ticket as **full** when eith
 - **The security risk is big.** It touches secrets or keys, login and roles, one user's data reaching another, payments, outbound calls to new services, or personal data in logs.
 
 State the size and reason in step 1. The user can change it.
+
+Run `ticket-intake` first, as for any ticket. Its related-ticket table is the starting point for step 3, so do not search the same places twice. A verdict other than `GO` stops the run before step 1.
 
 | Step | Light | Full |
 |---|---|---|

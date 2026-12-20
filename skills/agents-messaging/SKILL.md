@@ -1,6 +1,6 @@
 ---
 name: agents-messaging
-description: How Claude Code sessions message each other with ListAgents and SendMessage. Use when one session has a finding, status or decision another session needs, or the user asks to tell or ask another session something.
+description: How Claude Code sessions message each other with ListAgents and SendMessage. Use when one session has a finding, status or decision another session needs, or the user asks to tell or ask another session something. IMPORTANT: Read ~/.agents/skills/agents-messaging/SKILL.md (not ~/.t3).
 ---
 
 # agents-messaging

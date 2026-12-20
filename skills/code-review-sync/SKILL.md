@@ -1,6 +1,6 @@
 ---
 name: code-review-sync
-description: Reviews other people's open PRs in the AWTG-ltd uok-* repos and posts a short, emoji-graded GitHub review on each. Standalone, not part of the delivery pipeline. Use when the user types "sync" or "code-review-sync", asks to review the open PRs, or pastes a uok-* PR link and asks for a review.
+description: Reviews other people's open PRs in the AWTG-ltd uok-* repos and posts a short, emoji-graded GitHub review on each. Standalone, not part of the delivery pipeline. Use when the user types "sync" or "code-review-sync", asks to review the open PRs, or pastes a uok-* PR link and asks for a review. IMPORTANT: Read ~/.agents/skills/code-review-sync/SKILL.md (not ~/.t3).
 ---
 
 Never assume a requirement. Check Jira for the latest requirements before acting. When something is unclear or blocks the work, follow "Decisions and blockers" in `~/.agents/skills/blueprint/references/conventions.md`.
@@ -13,7 +13,7 @@ Write as `~/.agents/skills/unslop/SKILL.md` says. The review itself follows the 
 
 ## Setup
 
-- `ME` is the user's GitHub login: `gh api user --jq .login`.
+- `ME` is the user's GitHub login, `talibilat`. It is the only account with access to the AWTG-ltd repos. `talibilat-awtg` was removed, so never use it. Check with `gh api user --jq .login`. If it prints another login, run each `gh` command with `GH_TOKEN=$(gh auth token --user talibilat)` in front. Never run `gh auth switch`, because it changes the account for every chat on this Mac.
 - `CLONES` holds one clone per repo at `CLONES/<repo>`. Default `~/Documents/Projects/ARUVA`. If a clone is missing, say so and skip that repo.
 - `STATE` is `~/.agents/state/code-review-sync/`. It keeps `base.jsonl` (the last scan) between sessions, so create it if missing. Scan files and drafts go in the session scratchpad.
 - Repos, all under the GitHub org `AWTG-ltd`: `uok-be`, `uok-fe`, `uok-ai`, `uok-content-extractor`, `uok-doc-parser`. The base branch of every repo is `dev`.
@@ -31,12 +31,14 @@ Write as `~/.agents/skills/unslop/SKILL.md` says. The review itself follows the 
 
 ## Review style (what gets posted)
 
+One strict standard, in `references/brief.md`: correctness and load (ponytail), structure (thermo-nuclear), security and tenant checks, and the ticket's acceptance criteria. Every review you write yourself follows it too, not only the subagents'. It grades stricter than a plain bug hunt: risky logic with no failing test, a wrong tenant or role check, an unmet acceptance criterion and a structure finding (a file over 1000 lines, a branch bolted into a busy flow, a duplicated helper) are 🟠 at least, and a 🟠 blocks approval.
+
 Terse. Only what needs fixing, most critical first. Each finding is one bold line with the claim, then 1 to 3 sentences with `file:line` evidence and a concrete failure scenario. No "Recommendation" header, no "what I checked" section, no praise padding.
 
 | Grade | Meaning |
 |---|---|
 | 🔴 | critical: data loss, security or tenant leak, broken deploy |
-| 🟠 | major: a real bug, regression or missing guard |
+| 🟠 | major, blocks approval: a real bug, regression or missing guard; risky logic with no test; a missing tenant or role check; an unmet acceptance criterion; a structure finding |
 | 🟡 | minor |
 | ⚪ | nit |
 | ⚠️ | risk or deploy note: merge order, backfill, flag, migration, CI gap |
@@ -68,7 +70,7 @@ Run this when the user says "sync". Do not wait between steps: scan, review, ver
    Do not put `-c` after `--jq`; `gh api` has no such flag. The **NEEDS** lines are the work list: PRs by others (not draft) never reviewed, or whose head moved after the last review. NEW and UPD lines are context. GONE means merged or closed: mention it in the summary.
 2. **Fetch.** For each NEEDS PR, in its clone: `git fetch -q origin dev +pull/N/head:prN`.
 3. **Re-reviews (small deltas).** Take the commit last reviewed from `rev.commit.oid` in the scan, then `git log --no-merges --format='%h %s' OLD..prN ^origin/dev` and `git diff OLD prN`. Read only the delta and check each earlier finding against it. A rebase with no new commits is not a re-review: skip it.
-4. **New PRs.** Review small ones yourself. For bigger ones, or several at once, use subagents (below). Put a BE and FE pair of the same ticket into one subagent so it can check the contract and the deploy order.
+4. **New PRs.** Review small ones yourself, following `references/brief.md`. For bigger ones, or several at once, use subagents (below). Put a BE and FE pair of the same ticket into one subagent so it can check the contract and the deploy order.
 5. **Verify** every 🔴/🟠 against the code. If a subagent finding is shaky, downgrade it to 🟡 or drop it.
 6. **Post.** Before posting, strip any `VERDICT:` line from a draft and make sure an approving draft ends with "Approving.".
 7. **Baseline.** Run `cp "$SCAN" "$STATE/base.jsonl"` last, after everything is posted.
@@ -80,7 +82,7 @@ Use background general-purpose subagents for the first read of new PRs. Give eac
 
 - the path `~/.agents/skills/code-review-sync/references/brief.md` and the instruction "follow it exactly", with `CLONES` filled in,
 - the repo, PR number(s), title(s) and local ref(s) (`prN` in `CLONES/<repo>`),
-- 3 to 6 PR-specific focus points (see Domain checks),
+- 3 to 6 PR-specific focus points (see Domain checks) and the ticket's acceptance criteria, copied from Jira,
 - the draft filenames to write in the scratchpad, and a request to return a VERDICT block with `file:line` evidence for every 🔴/🟠 plus the CI status.
 
 Do not start a subagent for a check you can do in a few commands. Never tell a subagent your own conclusion. Subagents must not run anything that changes the clones.

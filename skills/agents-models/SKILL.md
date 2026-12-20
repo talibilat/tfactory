@@ -1,6 +1,6 @@
 ---
 name: agents-models
-description: Which Claude model and effort level to use for a task or agent, and how to set the model of a subagent, teammate or workflow agent. Use when picking a model for the session or for any agent, or when the user asks which model fits a task.
+description: Which Claude model and effort level to use for a task or agent, and how to set the model of a subagent, teammate or workflow agent. Use when picking a model for the session or for any agent, or when the user asks which model fits a task. IMPORTANT: Read ~/.agents/skills/agents-models/SKILL.md (not ~/.t3).
 ---
 
 # agents-models

@@ -1,6 +1,6 @@
 ---
 name: fix-bug
-description: The bug track. Takes a bug ticket, or a bug described in the chat, from reproduce to a merged PR, with before and after proof. Use when the user types fix-bug, or asks to fix a bug, an error or a broken behavior.
+description: The bug track. Takes a bug ticket, or a bug described in the chat, from reproduce to a merged PR, with before and after proof. Use when the user types fix-bug, or asks to fix a bug, an error or a broken behavior. IMPORTANT: Read ~/.agents/skills/fix-bug/SKILL.md (not ~/.t3).
 ---
 
 Never assume a requirement. Check Jira for the latest requirements before acting. When something is unclear or blocks the work, follow "Decisions and blockers" in `~/.agents/skills/blueprint/references/conventions.md`.

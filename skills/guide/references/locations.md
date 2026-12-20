@@ -13,7 +13,9 @@ Checked on macOS on 6 November 2026 against Claude Code 2.1.318, the Codex app's
 | `~/.codex/plugins/cache/<market>/<plugin>/<version>/skills/` for each `[plugins."<plugin>@<market>"] enabled = true` in `~/.codex/config.toml` | Codex plugins | `config.toml` | `<plugin>:<name>` |
 | `~/.cursor/skills/<name>/` | Cursor, personal | Folder convention | `<name>` |
 | `~/.cursor/skills-cursor/<name>/` | Cursor, built-in | Cursor state records use of these | `<name>` |
-| `<repo>/.claude/skills`, `<repo>/.agents/skills`, `<repo>/.cursor/skills` | Project skills for Claude Code, Codex and Cursor | Folder convention; scanned only with `--project <repo>` | `<name>` |
+| `~/.gemini/config/skills/<name>/` | Gemini (Antigravity), personal | Antigravity config root (`~/.gemini/config/`) and T3 Code `linkAntigravityUserSkills` | `<name>` |
+| `~/.gemini/antigravity-cli/skills/<name>/` | Gemini (Antigravity), CLI personal | Antigravity CLI user skill root (`~/.gemini/antigravity-cli/skills/`) | `<name>` |
+| `<repo>/.claude/skills`, `<repo>/.agents/skills`, `<repo>/.agent/skills`, `<repo>/.cursor/skills`, `<repo>/.gemini/skills` | Project skills for Claude Code, Codex, Cursor and Gemini | Folder convention; scanned only with `--project <repo>` | `<name>` |
 
 ## Not on disk
 

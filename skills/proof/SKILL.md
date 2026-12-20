@@ -1,6 +1,6 @@
 ---
 name: proof
-description: Builds the annotated before and after picture for a bug fix or change, and checks it against the requirements. Says "NOT COMPLETE" when it does not match. Called by reproduce (before half) and ship or inspect (after half). Use when the user says "proof", or when a before or after picture is needed.
+description: Builds the annotated before and after picture for a bug fix or change, and checks it against the requirements. Says "NOT COMPLETE" when it does not match. Called by reproduce (before half) and ship or inspect (after half). Use when the user says "proof", or when a before or after picture is needed. IMPORTANT: Read ~/.agents/skills/proof/SKILL.md (not ~/.t3).
 ---
 
 Never assume a requirement. Check Jira for the latest requirements before acting. When something is unclear or blocks the work, follow "Decisions and blockers" in `~/.agents/skills/blueprint/references/conventions.md`.

@@ -1,6 +1,6 @@
 ---
 name: agents-view
-description: How to run and watch background Claude Code sessions with agent view (claude agents). Use when handing off separate jobs to run in the background, or checking on background sessions.
+description: How to run and watch background Claude Code sessions with agent view (claude agents). Use when handing off separate jobs to run in the background, or checking on background sessions. IMPORTANT: Read ~/.agents/skills/agents-view/SKILL.md (not ~/.t3).
 ---
 
 # agents-view

@@ -36,7 +36,7 @@ class DesignInstallTests(unittest.TestCase):
                  patch.dict(os.environ, {'CODEX_HOME': str(home / '.codex'), 'CLAUDE_CONFIG_DIR': str(home / '.claude')}), \
                  contextlib.redirect_stdout(io.StringIO()):
                 install.main()
-            for location in ['.agents', '.codex', '.claude', '.cursor']:
+            for location in ['.agents', '.codex', '.claude', '.cursor', '.gemini/config']:
                 for name in names:
                     installed = home / location / 'skills' / name
                     self.assertEqual(installed.resolve(), (root / 'skills' / name).resolve())

@@ -1,6 +1,6 @@
 ---
 name: inspect
-description: The quality gate for a ticket, bug fix or branch. Runs four code reviewers and a senior QA validation with a live run, scores the result out of 100 and gives a verdict (Done, Done with notes, Stays open, Needs a decision). Use when the user types inspect, asks to QA, validate, test or sign off work, or when ship reaches its QA step.
+description: The quality gate for a ticket, bug fix or branch. Runs four code reviewers and a senior QA validation with a live run, scores the result out of 100 and gives a verdict (Done, Done with notes, Stays open, Needs a decision). Use when the user types inspect, asks to QA, validate, test or sign off work, or when ship reaches its QA step. IMPORTANT: Read ~/.agents/skills/inspect/SKILL.md (not ~/.t3).
 ---
 
 Never assume a requirement. Check Jira for the latest requirements before acting. When something is unclear or blocks the work, follow "Decisions and blockers" in `~/.agents/skills/blueprint/references/conventions.md` (the conventions file). Follow its "System rules (strict)": do only what this skill says, in its order.

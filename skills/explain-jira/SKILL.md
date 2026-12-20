@@ -1,6 +1,6 @@
 ---
 name: explain-jira
-description: Reads a Jira ticket and its comments from a link or key and explains them in simple words. Use when the user types explain-jira, or shares a Jira link and asks what the comments mean or what to do about them.
+description: Reads a Jira ticket and its comments from a link or key and explains them in simple words. Use when the user types explain-jira, or shares a Jira link and asks what the comments mean or what to do about them. IMPORTANT: Read ~/.agents/skills/explain-jira/SKILL.md (not ~/.t3).
 ---
 
 Never assume a requirement. Check Jira for the latest requirements before acting. When something is unclear or blocks the work, follow "Decisions and blockers" in `~/.agents/skills/blueprint/references/conventions.md`.

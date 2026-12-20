@@ -1,6 +1,6 @@
 ---
 name: agents-workflows
-description: How to run Claude Code dynamic workflows, scripts that run many subagents in the background. Use when a job outgrows a few subagents, needs findings checked against each other, or the user says workflow or ultracode.
+description: How to run Claude Code dynamic workflows, scripts that run many subagents in the background. Use when a job outgrows a few subagents, needs findings checked against each other, or the user says workflow or ultracode. IMPORTANT: Read ~/.agents/skills/agents-workflows/SKILL.md (not ~/.t3).
 ---
 
 # agents-workflows

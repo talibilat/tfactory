@@ -1,6 +1,6 @@
 ---
 name: ship
-description: Builds a planned task with parallel sub-agents, loops with inspect on fixes, captures the after proof with lane, opens the PR and updates Jira with before and after screenshots, then watches the PR until it is merged. Use when the user types ship, when blueprint hands off, or to build and ship a ticket or request. Plans first with blueprint when no plan exists.
+description: Builds a planned task with parallel sub-agents, loops with inspect on fixes, captures the after proof with lane, opens the PR and updates Jira with before and after screenshots, then watches the PR until it is merged. Use when the user types ship, when blueprint hands off, or to build and ship a ticket or request. Plans first with blueprint when no plan exists. IMPORTANT: Read ~/.agents/skills/ship/SKILL.md (not ~/.t3).
 ---
 
 Never assume a requirement. Check Jira for the latest requirements before acting. When something is unclear or blocks the work, follow "Decisions and blockers" in `~/.agents/skills/blueprint/references/conventions.md` (the conventions file). Follow its "System rules (strict)": do only what this skill says, in its order.

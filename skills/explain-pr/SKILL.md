@@ -1,6 +1,6 @@
 ---
 name: explain-pr
-description: Reads a pull request and its review comments from a link and explains them in simple words. Use when the user types explain-pr, or shares a PR link and asks what the comments mean or what to do about them.
+description: Reads a pull request and its review comments from a link and explains them in simple words. Use when the user types explain-pr, or shares a PR link and asks what the comments mean or what to do about them. IMPORTANT: Read ~/.agents/skills/explain-pr/SKILL.md (not ~/.t3).
 ---
 
 Never assume a requirement. Check Jira for the latest requirements before acting. When something is unclear or blocks the work, follow "Decisions and blockers" in `~/.agents/skills/blueprint/references/conventions.md`.

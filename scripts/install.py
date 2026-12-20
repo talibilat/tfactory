@@ -58,6 +58,7 @@ def main():
         Path(os.environ.get("CLAUDE_CONFIG_DIR") or home / ".claude") / "skills",
         Path(os.environ.get("CODEX_HOME") or home / ".codex") / "skills",
         home / ".cursor/skills",
+        home / ".gemini/config/skills",
     ]
     verify()
     skills = [(path.parent.name, path.parent) for path in sorted((ROOT / "skills").glob("*/SKILL.md"))]
@@ -96,7 +97,7 @@ def main():
     }
     for command, target in commands.items():
         link(target, bin_dir / command)
-    print(f"Installed {len(skills)} skills for Claude Code, Codex and Cursor, and the tools at ~/.agents/tools.")
+    print(f"Installed {len(skills)} skills for Claude Code, Codex, Cursor and Gemini, and the tools at ~/.agents/tools.")
     if str(bin_dir) not in os.get_exec_path():
         print(f"For short commands, add {bin_dir} to PATH.")
 

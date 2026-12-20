@@ -1,6 +1,6 @@
 ---
 name: postwork
-description: Reviews finished code changes against their local ticket (Markdown, usually in `.scratch/`) and scores the work out of 100. Use whenever the user asks to review, check, audit, score, validate or QA work, a branch, a diff or a PR "against the ticket", asks if a ticket is "done" or ready to merge, or asks for a post-work review, even if they don't mention security or scoring.
+description: Reviews finished code changes against their local ticket (Markdown, usually in `.scratch/`) and scores the work out of 100. Use whenever the user asks to review, check, audit, score, validate or QA work, a branch, a diff or a PR "against the ticket", asks if a ticket is "done" or ready to merge, or asks for a post-work review, even if they don't mention security or scoring. IMPORTANT: Read ~/.agents/skills/postwork/SKILL.md (not ~/.t3).
 ---
 
 Never assume a requirement. Check Jira for the latest requirements before acting. When something is unclear or blocks the work, follow "Decisions and blockers" in `~/.agents/skills/blueprint/references/conventions.md` (the conventions file).

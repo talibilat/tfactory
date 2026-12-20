@@ -1,6 +1,6 @@
 ---
 name: ticket-prework-review
-description: Reviews a local ticket file (Markdown, usually in `.scratch/`) before coding starts, scores it out of 100 and edits it only after the user says yes. Also merges other AI agents' reviews into the ticket. Use whenever the user gives a ticket number, path or file and asks to review, check, tighten, groom or "pre-work" it, asks if a ticket is ready to build, or pastes another agent's review of a ticket to combine or apply, even if they don't say "review". Names the chat tXX-r-vXX.
+description: Reviews a local ticket file (Markdown, usually in `.scratch/`) before coding starts, scores it out of 100 and edits it only after the user says yes. Also merges other AI agents' reviews into the ticket. Use whenever the user gives a ticket number, path or file and asks to review, check, tighten, groom or "pre-work" it, asks if a ticket is ready to build, or pastes another agent's review of a ticket to combine or apply, even if they don't say "review". Names the chat tXX-r-vXX. IMPORTANT: Read ~/.agents/skills/ticket-prework-review/SKILL.md (not ~/.t3).
 ---
 
 Never assume a requirement. Check Jira for the latest requirements before acting. When something is unclear or blocks the work, follow "Decisions and blockers" in `~/.agents/skills/blueprint/references/conventions.md`: search the code and Jira first, decide small things yourself, and bring only big decisions to the user, as a two-line issue with an impact score.

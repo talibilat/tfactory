@@ -1,6 +1,6 @@
 ---
 name: reproduce
-description: Reproduce a bug before any plan is written. Checks history, replays the bug live on the current default branch, saves the before proof, writes a failing test and names the root cause. Use when blueprint reaches its reproduce step, or when the user says to reproduce a bug, or that a bug is back, reopened or a repeat.
+description: Reproduce a bug before any plan is written. Checks history, replays the bug live on the current default branch, saves the before proof, writes a failing test and names the root cause. Use when blueprint reaches its reproduce step, or when the user says to reproduce a bug, or that a bug is back, reopened or a repeat. IMPORTANT: Read ~/.agents/skills/reproduce/SKILL.md (not ~/.t3).
 ---
 
 Never assume a requirement. Check Jira for the latest requirements before acting. When something is unclear or blocks the work, follow "Decisions and blockers" in `~/.agents/skills/blueprint/references/conventions.md`.

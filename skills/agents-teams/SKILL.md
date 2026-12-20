@@ -1,6 +1,6 @@
 ---
 name: agents-teams
-description: How to run Claude Code agent teams, where a lead session works with teammates who share a task list and message each other. Use when workers must discuss or challenge each other, or the user asks for a team or teammates.
+description: How to run Claude Code agent teams, where a lead session works with teammates who share a task list and message each other. Use when workers must discuss or challenge each other, or the user asks for a team or teammates. IMPORTANT: Read ~/.agents/skills/agents-teams/SKILL.md (not ~/.t3).
 ---
 
 # agents-teams

@@ -1,6 +1,6 @@
 ---
 name: babysit
-description: Watches a pull request through CI and review until it is merged. Fixes failed checks, answers and resolves every review comment, and keeps the branch up to date. Use when the user says "babysit", asks to watch, monitor or check a PR, or when ship close-out reaches the PR watch.
+description: Watches a pull request through CI and review until it is merged. Fixes failed checks, answers and resolves every review comment, and keeps the branch up to date. Use when the user says "babysit", asks to watch, monitor or check a PR, or when ship close-out reaches the PR watch. IMPORTANT: Read ~/.agents/skills/babysit/SKILL.md (not ~/.t3).
 ---
 
 Never assume a requirement. Check Jira for the latest requirements before acting. When something is unclear or blocks the work, follow "Decisions and blockers" in `~/.agents/skills/blueprint/references/conventions.md`.

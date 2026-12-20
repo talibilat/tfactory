@@ -1,6 +1,6 @@
 ---
 name: agents-subagents
-description: How to use Claude Code subagents: built-in types, custom agent files in .claude/agents/, tools, worktree isolation, background runs and resuming. Use when handing a side task to a subagent, choosing a subagent type, or writing an agent file.
+description: 'How to use Claude Code subagents: built-in types, custom agent files in .claude/agents/, tools, worktree isolation, background runs and resuming. Use when handing a side task to a subagent, choosing a subagent type, or writing an agent file. IMPORTANT: Read ~/.agents/skills/agents-subagents/SKILL.md (not ~/.t3).'
 ---
 
 # agents-subagents

@@ -1,6 +1,6 @@
 ---
 name: modernize
-description: Brings an old pull request up to date and decides whether it should still exist. Rebases it onto the current default branch, checks what changed around it and what the ticket now says, and recommends MODERNIZE, REWORK or CLOSE. Use when the user says "modernize" or asks to rebase or revive an old PR.
+description: Brings an old pull request up to date and decides whether it should still exist. Rebases it onto the current default branch, checks what changed around it and what the ticket now says, and recommends MODERNIZE, REWORK or CLOSE. Use when the user says "modernize" or asks to rebase or revive an old PR. IMPORTANT: Read ~/.agents/skills/modernize/SKILL.md (not ~/.t3).
 ---
 
 Never assume a requirement. Check Jira for the latest requirements before acting. When something is unclear or blocks the work, follow "Decisions and blockers" in `~/.agents/skills/blueprint/references/conventions.md`.

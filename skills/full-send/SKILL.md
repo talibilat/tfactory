@@ -1,6 +1,6 @@
 ---
 name: full-send
-description: Takes a ticket, a bug or a request all the way to a merged PR in one go, with nobody watching. Picks the track (fix-bug, build-feature or qa-return), then runs it through ship, inspect, lane and babysit, and stays on the PR until it is merged. Use when the user says "full send".
+description: Takes a ticket, a bug or a request all the way to a merged PR in one go, with nobody watching. Picks the track (fix-bug, build-feature or qa-return), then runs it through ship, inspect, lane and babysit, and stays on the PR until it is merged. Use when the user says "full send". IMPORTANT: Read ~/.agents/skills/full-send/SKILL.md (not ~/.t3).
 ---
 
 Never assume a requirement. Check Jira for the latest requirements before acting. When something is unclear or blocks the work, follow "Decisions and blockers" in `~/.agents/skills/blueprint/references/conventions.md`.

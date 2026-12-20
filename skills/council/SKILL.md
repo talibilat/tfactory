@@ -1,6 +1,6 @@
 ---
 name: council
-description: Gets an independent opinion from three models from three providers (Grok, Claude Opus, GPT) on a plan, a change or a decision, and loops until they agree. Use when the user says "council".
+description: Gets an independent opinion from three models from three providers (Grok, Claude Opus, GPT) on a plan, a change or a decision, and loops until they agree. Use when the user says "council". IMPORTANT: Read ~/.agents/skills/council/SKILL.md (not ~/.t3).
 ---
 
 Never assume a requirement. Check Jira for the latest requirements before acting. When something is unclear or blocks the work, follow "Decisions and blockers" in `~/.agents/skills/blueprint/references/conventions.md`.

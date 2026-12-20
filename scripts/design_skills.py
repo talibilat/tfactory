@@ -88,6 +88,7 @@ def check_installed(home=None, root=ROOT):
         Path(os.environ.get("CODEX_HOME") or home / ".codex") / "skills",
         Path(os.environ.get("CLAUDE_CONFIG_DIR") or home / ".claude") / "skills",
         home / ".cursor/skills",
+        home / ".gemini/config/skills",
     ]
     for name, directory in skills(root):
         for location in locations:
@@ -103,7 +104,7 @@ def check_installed(home=None, root=ROOT):
     cursor = home / ".cursor/rules/tfactory-design.mdc"
     if not cursor.is_file() or "alwaysApply: true" not in cursor.read_text():
         raise SystemExit(f"Missing mandatory Cursor design rule: {cursor}")
-    print(f"Design installation: all {len(skills(root))} skills linked for shared, Codex, Claude Code, and Cursor use")
+    print(f"Design installation: all {len(skills(root))} skills linked for shared, Codex, Claude Code, Cursor, and Gemini use")
 
 
 if __name__ == "__main__":

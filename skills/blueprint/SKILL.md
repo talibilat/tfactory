@@ -1,6 +1,6 @@
 ---
 name: blueprint
-description: Shared planning steps for the fix-bug, build-feature and qa-return tracks: claim the task, make worktrees, research with sub-agents, write a checked plan. Typed alone, it picks the track and runs it. Use when the user types blueprint, asks to pick, grab or plan a ticket, or wants a plan for the problem discussed above. "just blueprint" stops after the plan.
+description: 'Shared planning steps for the fix-bug, build-feature and qa-return tracks: claim the task, make worktrees, research with sub-agents, write a checked plan. Typed alone, it picks the track and runs it. Use when the user types blueprint, asks to pick, grab or plan a ticket, or wants a plan for the problem discussed above. "just blueprint" stops after the plan. IMPORTANT: Read ~/.agents/skills/blueprint/SKILL.md (not ~/.t3).'
 ---
 
 Never assume a requirement. Check Jira for the latest requirements before acting. When something is unclear or blocks the work, follow "Decisions and blockers" in `~/.agents/skills/blueprint/references/conventions.md`: search the code and Jira first, decide small things yourself, and bring only big decisions to the user, as a two-line issue with an impact score.
@@ -48,6 +48,8 @@ Read the user's message and the whole chat above it. Take the first row that fit
 
 A Jira ticket means Jira mode. Anything else means standalone mode from the conventions file: skip the Jira-only steps, run every other step.
 
+**In Jira mode, run `ticket-intake` before anything else** (before step 2, and before the track is picked), unless it already ran for this ticket in this chat. A clean `GO` carries on at once. Any other verdict stops here and goes to the user, so do not claim the ticket.
+
 **Pick the track** when a track skill did not call you. Take the first row that fits, then read that track's skill and run it from its first step, passing along everything the user wrote ("just blueprint" included). The track skill calls these steps back.
 
 | What you see | Track |
@@ -62,7 +64,7 @@ A Jira ticket means Jira mode. Anything else means standalone mode from the conv
 
 Start the progress board with `progress.py init <KEY>`. It keeps a board that already exists.
 
-Done when you can state the task in 2 lines and name its mode.
+Done when you can state the task in 2 lines, name its mode, and, in Jira mode, `ticket-intake` has said `GO`.
 
 ## 2. Check that the ticket is free, then claim it (Jira mode)
 
